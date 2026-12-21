@@ -1,20 +1,55 @@
 # Pi Native CRM
 
-以真实 CRM 为状态空间的 Agent 原生工作台。
+Pi Native CRM 把客户会话、销售看板和 AI 工作台放在一起。销售人员可以从一笔商机发起任务，让 Agent 查阅沟通记录、安排跟进、起草回复，再逐项检查它改了什么、哪些操作还需要人确认。
 
-让 Agent 读取客户与商机，消费知识和记忆，调用工具推进业务；让人看清它做了什么、依据什么，以及 CRM 发生了哪些变化。
+[功能实览](#功能实览) · [运行演示](#运行演示) · [快速开始](#快速开始) · [架构说明](docs/architecture/README.md) · [服务接入](docs/integrations/agent-services.md) · [验证记录](docs/testing/system-acceptance-fixes-2026-10-03.md)
 
-[架构说明](docs/architecture/README.md) · [服务接入](docs/integrations/agent-services.md) · [开发配置](docs/SETUP.md) · [验证记录](docs/testing/system-acceptance-fixes-2026-10-03.md)
+## 功能实览
 
-> CRM 保存业务事实，Pi 驱动 Agent 行动，Harness 管理执行边界。
+**一次跟进，两种结果。** 林晓梅询问企业官网改版的报价。销售人员在商机详情中点击「委托 Agent 跟进」，展开工作台的 **6 步执行记录**，可以看到跟进任务已在演示环境中创建，给客户的回复仍是草稿。
 
-## 我们的产品
+![销售运营 Agent 展开六步执行记录，分别显示本地 CRM 变更和待审核的回复草稿](docs/images/readme/workbench.png)
 
-Pi Native CRM 是一个内部研发的 Agent-native CRM 工作台。联系人、会话、商机、跟进任务和知识库构成 Agent 的工作环境；自然语言目标成为执行入口。
+> 以下案例和上图均截自本仓库的[交互演示](#运行演示)。页面使用虚构客户和本地模拟结果，不调用在线模型、不写入业务数据库，也不会向客户发送消息。
 
-我们关注的不只是生成一段回复，而是完整的业务动作：理解上下文、寻找证据、拆解任务、协同调查、调用工具、观察结果，再决定下一步。CRM 的价值在于提供真实对象、业务约束和可核验的状态变化。
+### 从会话回到商机
 
-打开工作台，选择一个内置 Agent 和目标对象，就能开始任务。执行过程、工具调用、审批、数据变化与评测都围绕同一个 Run 展开。
+在**会话收件箱**选择林晓梅。中间是客户的询价记录，右侧是客户资料和关联商机。销售人员可以直接核对公司、负责人和商机金额。
+
+![会话收件箱并排显示客户列表、林晓梅的询价记录和关联的官网改版商机](docs/images/readme/inbox.png)
+
+在**销售看板**中找到「林晓梅 — 企业官网改版」。这笔 ¥12,800 的商机处于「新客户」阶段，下一步是确认需求。点击卡片即可打开详情，查看备注或委托 Agent 跟进。
+
+![销售看板中的五笔商机按新客户、已联系、方案沟通和已成交分列，卡片显示金额和跟进时间](docs/images/readme/pipeline.png)
+
+### 审核回复与撤销变更
+
+工作台显示本轮结束后，点击「查看待确认草稿与 CRM 变更」。右侧面板分别列出内部任务和客户回复。已创建的内部跟进任务可以撤销，尚未发送的客户回复可以批准或拒绝。演示中的批准仅模拟入队。
+
+![任务与运行记录面板展示可撤销的跟进任务、回复草稿和批准或拒绝按钮](docs/images/readme/review.png)
+
+### 核对报价与交期
+
+另一个案例在**能力实验室**中。星桥商贸希望以 ¥10,000 成交并在 10 月 9 日交付。当前标准价为 ¥12,000，降幅约 16.67%，超过案例设定的 5% 审批门槛。右侧可以核对价格版本和交付规则，确认哪些条件还需审批。
+
+![能力实验室把客户提出的价格和日期与已发布的价格版本、审批规则及交付限制并排展示](docs/images/readme/pricing.png)
+
+## 运行演示
+
+安装 Node.js 22 或更高版本后，执行以下命令即可体验图中的页面，无需配置数据库或模型密钥。
+
+```bash
+git clone https://github.com/Xiyue-zhang-arch/CRM.git
+cd CRM
+node scripts/serve-agent-demo.mjs
+```
+
+1. 打开[会话收件箱](http://127.0.0.1:3008/#/app/inbox)，查看林晓梅的询价。
+2. 打开[销售看板](http://127.0.0.1:3008/#/app/pipelines/demo)，点击官网改版商机，选择「委托 Agent 跟进」。
+3. 在工作台发送预填任务，展开执行记录，再查看待确认草稿与 CRM 变更。
+4. 点击顶部「能力实验室」，选择「开始实验」，查看报价与交期审核。
+
+[演示工作台](http://127.0.0.1:3008/#/app/ai/workbench)还提供「真实模型录制」，用于回放脱敏的历史输入输出、工具调用和评测结果。需要连接自己的数据和模型时，请按[快速开始](#快速开始)启动 Web 服务和 Worker。
 
 ## 核心功能
 
@@ -110,8 +145,8 @@ CRM 产品层通过自有接口调用运行内核；Pi 类型封装在适配层�
 准备 Node.js 22+、pnpm，以及开发用 Supabase 和 Redis 配置。
 
 ```bash
-git clone https://github.com/helsome/AiNativeCrm.git
-cd AiNativeCrm
+git clone https://github.com/Xiyue-zhang-arch/CRM.git
+cd CRM
 pnpm install --frozen-lockfile
 
 # 仅在配置文件不存在时创建，保留已有配置
@@ -137,14 +172,6 @@ pnpm dev:crons
 打开 [本地工作台](http://localhost:3000/app/ai/workbench)，登录后在组织模型配置页绑定真实模型凭据，选择内置 Agent、CRM 对象和任务开始运行。
 
 Mem0、WeKnora 与 Langfuse 的本地服务部署和组织绑定，见 [本地服务指南](infra/local-agent-services/README.md)与[接入契约](docs/integrations/agent-services.md)。
-
-### 演示与真实运行回放
-
-```bash
-node scripts/serve-agent-demo.mjs
-```
-
-打开 [演示工作台](http://127.0.0.1:3008/#/app/ai/workbench)。演示包含合成 CRM 场景与脱敏的真实模型录制；“真实模型录制”展示历史输入输出、工具调用、记忆、知识引用与评测，不重新发起模型请求。演示页面与真实后端独立运行。
 
 ### 常用命令
 
