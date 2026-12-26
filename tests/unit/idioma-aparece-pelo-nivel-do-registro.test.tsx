@@ -120,7 +120,7 @@ describe("as telas de Configurações oferecem o que o registro deixa aparecer",
       .map((opcao) => ({ valor: opcao.value, rotulo: opcao.textContent ?? "" }));
   }
 
-  const esperadas = VISIVEIS.map((idioma) => ({ valor: idioma.codigo, rotulo: idioma.nomeNativo }));
+  const esperadas = VISIVEIS.filter(({ codigo }) => codigo !== "pt-BR").map((idioma) => ({ valor: idioma.codigo, rotulo: idioma.nomeNativo }));
 
   it("perfil: 'seguir a empresa' mais os idiomas visíveis, e nada além", () => {
     render(

@@ -1,8 +1,10 @@
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { roleAtLeast } from "@/lib/auth/types";
 import { traduzir } from "@/lib/i18n/dicionario";
-import { normalizarIdioma } from "@/lib/i18n/idiomas";
+import { idiomaDaInterface } from "@/lib/i18n/idiomas";
 import { SEM_PREFERENCIA_DE_IDIOMA } from "@/lib/schemas/settings";
+import { phoneAvailability } from "@/lib/auth/phone-availability";
+import { PhoneBinding } from "./PhoneBinding";
 import { ProfileForm } from "./_form";
 import { FeishuBinding } from "./_feishu-binding";
 
@@ -41,9 +43,10 @@ export default async function ProfilePage() {
         email={user.email}
         initialFullName={meta.full_name}
         initialAvatarUrl={meta.avatar_url}
-        initialLocale={user.locale ? normalizarIdioma(user.locale) : SEM_PREFERENCIA_DE_IDIOMA}
+        initialLocale={user.locale ? idiomaDaInterface(user.locale) : SEM_PREFERENCIA_DE_IDIOMA}
         initialTimezone={meta.timezone ?? "America/Sao_Paulo"}
       />
+      {!user.support && <PhoneBinding enabled={await phoneAvailability()} username={user.email.split("@")[0] ?? ""} />}
       {org && roleAtLeast(org.role, "agent") && <FeishuBinding />}
     </div>
   );

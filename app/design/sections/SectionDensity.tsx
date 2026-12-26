@@ -5,11 +5,11 @@ import type { DensityId } from "../lib/tokens";
 import { useVariant } from "../lib/variant-context";
 
 const MOCK = [
-  { name: "Maria Silva",   preview: "Confirmando o endereço de entrega para o pedido #12.443", ts: "14h32", initial: "MS", badge: "novo" },
-  { name: "João Pereira",  preview: "Já fiz o Pix, segue o comprovante em anexo agora",        ts: "14h28", initial: "JP", badge: null },
-  { name: "Ana Beatriz",   preview: "Posso trocar o tamanho? G ficou apertado",                ts: "13h51", initial: "AB", badge: null },
-  { name: "Carlos Lima",   preview: "Pedido chegou quebrado, mandei foto pelo Insta",          ts: "12h17", initial: "CL", badge: "urg" },
-  { name: "Fernanda Reis", preview: "Obrigada pelo atendimento ontem, super rápido!",          ts: "11h44", initial: "FR", badge: null },
+  { name: "李梅",   preview: "确认收货地址", ts: "14h32", initial: "MS", badge: "novo" },
+  { name: "吴涛",  preview: "已付款，附上凭证",        ts: "14h28", initial: "JP", badge: null },
+  { name: "陈欣",   preview: "能换个尺码吗？",                ts: "13h51", initial: "AB", badge: null },
+  { name: "王磊",   preview: "收到的商品破损了",          ts: "12h17", initial: "CL", badge: "urg" },
+  { name: "张婷", preview: "感谢你的帮助",          ts: "11h44", initial: "FR", badge: null },
 ];
 
 function DensityList({ id }: { id: DensityId }) {
@@ -53,11 +53,9 @@ export function SectionDensity() {
   const v = useVariant();
   return (
     <div className="ds-section">
-      <h2 className="ds-display">Densidade</h2>
+      <h2 className="ds-display">密度</h2>
       <p className="ds-lede">
-        Atendentes em jornada de 8h precisam de uma densidade que reduza scroll mas mantenha
-        respiração visual. Três modos, com row-height + gap como tokens primários.
-        Aplicado a uma lista de inbox mock.
+        三种信息密度可调节会话列表的行高与间距，方便客服在长时间工作时减少滚动。
       </p>
 
       {(Object.keys(DENSITIES) as DensityId[]).map((id) => {
@@ -69,15 +67,15 @@ export function SectionDensity() {
               <div>
                 <h3 style={{ margin: 0 }}>
                   {d.label}
-                  {active && <span className="ds-badge ds-badge--accent" style={{ marginLeft: 10 }}>ativa</span>}
+                  {active && <span className="ds-badge ds-badge--accent" style={{ marginLeft: 10 }}>活跃</span>}
                 </h3>
                 <p style={{ fontSize: 12.5, color: "var(--ds-text-muted)", marginTop: 4 }}>
-                  row-height <span className="ds-mono">{d.rowH}</span> · gap <span className="ds-mono">{d.gap}</span>
-                  {" · "}padding <span className="ds-mono">{d.padY} {d.padX}</span>
+                  行高 <span className="ds-mono">{d.rowH}</span> · 间距 <span className="ds-mono">{d.gap}</span>
+                  {" · "}内边距 <span className="ds-mono">{d.padY} {d.padX}</span>
                 </p>
               </div>
               <button className="ds-btn ds-btn--secondary" onClick={() => v.setDensity(id)} disabled={active}>
-                Aplicar
+                应用
               </button>
             </div>
             <DensityList id={id} />

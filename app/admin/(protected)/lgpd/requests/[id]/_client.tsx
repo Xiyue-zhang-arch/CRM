@@ -105,7 +105,7 @@ function SlaTimelineInline({ received_at, due_at, request_type }: SlaTimelinePro
                   D+{m.day} — {m.label}
                 </p>
                 <p className="text-xs text-muted-foreground opacity-70">
-                  {format(milestoneDate, "dd 'de' MMM yyyy", { locale: localeDaData })}
+                  {format(milestoneDate, "yyyy年M月d日", { locale: localeDaData })}
                 </p>
               </div>
             </li>

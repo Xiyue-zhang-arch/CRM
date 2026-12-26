@@ -103,7 +103,7 @@ export function EntregasDoAviso({
             return (
               <li key={entrega.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 p-3">
                 <span className="text-xs text-muted-foreground tabular-nums">
-                  {format(new Date(quando), "dd/MM 'às' HH:mm", { locale })}
+                  {format(new Date(quando), "MM月dd日 HH:mm", { locale })}
                 </span>
                 <span
                   className="text-xs font-medium"

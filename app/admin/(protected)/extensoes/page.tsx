@@ -4,10 +4,10 @@ import { notFound } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { loadAuthUser } from "@/lib/auth/server";
 import { traduzir } from "@/lib/i18n/dicionario";
-import { normalizarIdioma } from "@/lib/i18n/idiomas";
+import { idiomaDaInterface } from "@/lib/i18n/idiomas";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export const metadata = { title: "Extensões da instalação" };
+export const metadata = { title: "安装级扩展" };
 export const dynamic = "force-dynamic";
 
 /**
@@ -46,7 +46,7 @@ export const dynamic = "force-dynamic";
 export default async function Page() {
   const usuario = await loadAuthUser();
   if (!usuario?.is_platform_admin) notFound();
-  const idioma = normalizarIdioma(usuario.locale);
+  const idioma = idiomaDaInterface(usuario.locale);
   const t = (s: string) => traduzir(s, idioma);
 
   const db = createAdminClient();
@@ -68,7 +68,7 @@ export default async function Page() {
   }
 
   const dataLegivel = (iso: string) =>
-    new Date(iso).toLocaleDateString(idioma === "es" ? "es" : "pt-BR", {
+    new Date(iso).toLocaleDateString(idioma, {
       day: "2-digit",
       month: "short",
       year: "numeric",

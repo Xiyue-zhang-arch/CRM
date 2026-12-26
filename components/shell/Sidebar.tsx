@@ -232,7 +232,7 @@ export function SidebarContent({
                     type="button"
                     onClick={() => toggleGrupo(group.id)}
                     aria-expanded={aberto}
-                    className="flex w-full items-center justify-between rounded-md px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-surface-elevated hover:text-foreground"
+                    className="flex w-full items-center justify-between rounded-md px-3 py-1 text-base leading-5 font-bold text-foreground transition-colors hover:bg-surface-elevated"
                   >
                     {t(group.label)}
                     <CaretDown
@@ -256,7 +256,8 @@ export function SidebarContent({
                   {items.map((item) => {
                     const isActive = item.href === "/app"
                       ? pathname === "/app"
-                      : pathname === item.href || pathname.startsWith(item.href + "/");
+                      : pathname === item.href || pathname.startsWith(item.href + "/") ||
+                        (item.href === "/app/kanban" && pathname.startsWith("/app/pipelines/"));
                     const Icon = item.icon;
                     return (
                       <li key={item.href}>

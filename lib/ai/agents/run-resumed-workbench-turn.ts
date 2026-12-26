@@ -236,6 +236,7 @@ export async function runResumedWorkbenchTurn(input: {
         })
       : undefined;
     const modelCallInput = {
+        streamWorkbenchText: true,
         tenantId: organizationId,
         jobId: input.jobId,
         workbenchRunId: runId,

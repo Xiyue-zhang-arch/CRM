@@ -5,7 +5,7 @@ interface AuditDetailPageProps {
 }
 
 export const metadata = {
-  title: "Audit Entry — Admin",
+  title: "平台管理 · 审计详情",
 };
 
 export default async function AuditDetailPage({ params }: AuditDetailPageProps) {

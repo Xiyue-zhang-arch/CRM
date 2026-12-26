@@ -1,7 +1,7 @@
 import { LgpdAdminClient } from "./_client";
 
 export const metadata = {
-  title: "LGPD — Admin",
+  title: "平台管理 · 隐私保护",
 };
 
 export default function AdminLgpdPage() {

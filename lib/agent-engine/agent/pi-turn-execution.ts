@@ -1,3 +1,4 @@
+import { createWorkbenchPreview } from "@/lib/ai/agents/workbench-preview";
 import type pg from "pg";
 
 import type { AgentRuntime } from "@/lib/agent-runtime";
@@ -63,12 +64,19 @@ export async function executePiTurnModelCall(
   const memory = deps.customerMemory
     ? createCustomerMemoryCall(deps.pool, guardedInput, deps.customerMemory)
     : null;
+  const preview = input.streamWorkbenchText && input.workbenchRunId
+    ? createWorkbenchPreview(deps.pool, input.tenantId, input.workbenchRunId)
+    : null;
+  let succeeded = false;
+  const call = memory?.input ?? guardedInput;
   try {
-    const result = await runModelCall(deps.pool, deps.llmCfg, memory?.input ?? guardedInput, {
+    const result = await runModelCall(deps.pool, deps.llmCfg,
+      preview ? { ...call, onTextPreview: preview.write } : call, {
       log: deps.log,
       ...(deps.runtime ? { runtime: deps.runtime } : {}),
     });
     await memory?.finish(result.callId, "success");
+    succeeded = true;
     return result;
   } catch (error) {
     await memory?.finish(null, "error").catch(() => {
@@ -78,5 +86,7 @@ export async function executePiTurnModelCall(
       });
     });
     throw error;
+  } finally {
+    await preview?.close(succeeded);
   }
 }

@@ -23,7 +23,7 @@ export default function GlobalError({
   const displayId = eventId ?? error.digest ?? "—";
 
   return (
-    <html lang="pt-BR">
+    <html lang="zh-CN">
       <body
         style={{
           margin: 0,
@@ -50,10 +50,10 @@ export default function GlobalError({
           }}
         >
           <h1 style={{ fontSize: "1.5rem", margin: "0 0 0.5rem", fontWeight: 600 }}>
-            Algo deu errado
+            页面加载失败
           </h1>
           <p style={{ color: "#57534e", margin: "0 0 1.5rem" }}>
-            Tente novamente em instantes. Se persistir, contate o suporte com o ID abaixo.
+            请稍后重试。若问题仍然存在，请将下方编号提供给技术支持。
           </p>
           <div
             style={{
@@ -87,7 +87,7 @@ export default function GlobalError({
                 cursor: "pointer",
               }}
             >
-              {copied ? "Copiado!" : "Copiar ID"}
+              {copied ? "已复制" : "复制编号"}
             </button>
             <button
               type="button"
@@ -101,7 +101,7 @@ export default function GlobalError({
                 cursor: "pointer",
               }}
             >
-              Tentar de novo
+              重试
             </button>
           </div>
         </div>

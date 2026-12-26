@@ -435,3 +435,4 @@ To re-apply on a fresh Supabase project, replay the migrations in version order 
 | `20261114100000` | `0412_ontology_read_role` | No-login, RLS-constrained, column-limited role for ontology read templates. |
 | `20261114120000` | `0413_workbench_atomic_events` | Sequencia eventos do Workbench sob o lock da linha do run, compartilhado com transações de cancelamento e aprovação; execução restrita a service_role. |
 | `20261114130000` | `0414_ontology_role_set_compat` | Replay-safe ontology role bootstrap on PostgreSQL 16 and later. |
+| `20261226034000` | `0415_chinese_order_pipeline` | 将默认订单漏斗、阶段、预约类型和内置模型说明改为简体中文，新组织及问答条目默认使用简体中文。保留原有标识和自定义名称。 |

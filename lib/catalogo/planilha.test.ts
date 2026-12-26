@@ -121,3 +121,8 @@ describe("lerPlanilha — a recusa nomeia a coluna que falta", () => {
     expect(erro).not.toContain("de nombre");
   });
 });
+
+it("按中文表头读取商品编码、价格和库存", () => {
+  const result = lerPlanilha("商品编码,商品名称,品牌,分类,价格,成本,库存\nP01,桌灯,新月,照明,99.80,45.00,7");
+  expect(result).toMatchObject({ produtos: [{ codigo: "P01", nome: "桌灯", preco_cents: 9980, quantidade: 7 }], erros: [], colunasIgnoradas: [] });
+});

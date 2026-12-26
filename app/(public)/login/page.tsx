@@ -1,3 +1,4 @@
+import { phoneAvailability } from "@/lib/auth/phone-availability";
 import Link from "next/link";
 
 import { LoginForm } from "@/components/auth/LoginForm";
@@ -6,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { idiomaDoVisitante } from "@/lib/i18n/idiomaAnonimo";
 import { traduzir } from "@/lib/i18n/dicionario";
 
-export const metadata = { title: "Entrar" };
+export const metadata = { title: "登录" };
 
 export default async function LoginPage({
   searchParams,
@@ -98,7 +99,7 @@ export default async function LoginPage({
           )}
         </div>
       )}
-      <LoginForm next={next} />
+      <LoginForm next={next} phoneEnabled={await phoneAvailability()} />
       <div className="space-y-2 text-center text-sm">
         <p>
           <Link

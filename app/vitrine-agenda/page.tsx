@@ -1,3 +1,4 @@
+import { IdiomaProvider } from "@/lib/i18n/IdiomaProvider";
 import type { Metadata } from "next";
 
 import { VitrineDaAgenda } from "./_client";
@@ -20,10 +21,10 @@ export const metadata: Metadata = {
   // Sem o nome do produto: a catraca de marca só encolhe (`tests/unit/branding.test.ts`),
   // e ela está certa — um revendedor que instala com a marca dele teria o NOSSO
   // nome numa página do produto DELE. Fui eu quem escreveu; a página é minha.
-  title: "Kit visual da Agenda",
+  title: "日程组件预览",
   robots: { index: false, follow: false },
 };
 
 export default function VitrineDaAgendaPage() {
-  return <VitrineDaAgenda />;
+  return <IdiomaProvider locale="zh-CN"><VitrineDaAgenda /></IdiomaProvider>;
 }

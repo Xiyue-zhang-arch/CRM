@@ -201,6 +201,33 @@ describe("chat-first workbench with real API contracts, entirely offline fixture
     expect(screen.getByRole("button", { name: "运行 Agent" })).toBeDisabled();
     expect(writes).toHaveLength(0);
   });
+  it.each(["click", "Enter"])("clears the composer on %s before the POST returns", async (sendBy) => {
+    const original = globalThis.fetch;
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (init?.method === "POST") await gate;
+      return original(input, init);
+    });
+    const user = setup();
+    const input = screen.getByLabelText("给 Agent 的任务");
+    await user.type(input, "生成经营报告");
+    if (sendBy === "click") await user.click(screen.getByRole("button", { name: "运行 Agent" }));
+    else fireEvent.keyDown(input, { key: "Enter" });
+
+    expect(input).toHaveValue("");
+    expect(input).not.toHaveAttribute("placeholder");
+    expect(input).toBeDisabled();
+    expect(screen.getByText("生成经营报告")).toBeInTheDocument();
+    expect(screen.getByText("正在提交任务…")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "提交中…" })).toBeDisabled();
+    await act(async () => release());
+    await waitFor(() => expect(input).toBeEnabled());
+    expect(input).toHaveValue("");
+    expect(input).not.toHaveAttribute("placeholder");
+    expect(submissions).toEqual([{ agentId: "a1", task: "生成经营报告", mode: "inspect" }]);
+    expect(screen.queryByText("正在提交任务…")).not.toBeInTheDocument();
+  });
   it("preserves a failed draft and reports the failure beside the composer", async () => {
     const user = setup();
     failRun = true;

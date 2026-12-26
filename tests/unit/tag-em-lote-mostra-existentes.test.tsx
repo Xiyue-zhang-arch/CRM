@@ -30,8 +30,9 @@ vi.mock("@/hooks/inbox/useAssignableMembers", () => ({
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
 // ── Mocks só do caso do PONTO DE USO (a página do funil) ────────────────────
+const push = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
+  useRouter: () => ({ replace: vi.fn(), push }),
   usePathname: () => "/app/pipelines/p-1",
   useSearchParams: () => new URLSearchParams(),
 }));
@@ -145,9 +146,17 @@ describe("BulkActionBar — tag em lote", () => {
  * `[]` literal, a lista de outro quadro), que o tipo aceita sem reclamar.
  */
 describe("a página do funil ENTREGA as tags do quadro à barra", () => {
+  it("returns to the list or switches boards without carrying over a selected lead", async () => {
+    const { PipelinePageClient } = await import("@/app/app/pipelines/[id]/_client");
+    render(<PipelinePageClient pipelineId="p-1" initialName="Funil" alternatives={[{id:"p-2", name:"Pedidos"}]} />);
+    expect(screen.getByRole("link", { name: "Voltar Funis" })).toHaveAttribute("href", "/app/kanban");
+    await userEvent.selectOptions(screen.getByRole("combobox", {name:"Trocar Funil"}), "p-2");
+    expect(push).toHaveBeenCalledWith("/app/pipelines/p-2");
+  });
   it("as tags dos leads do quadro chegam ao menu de tag em lote", async () => {
     const { PipelinePageClient } = await import("@/app/app/pipelines/[id]/_client");
     render(<PipelinePageClient pipelineId="p-1" initialName="Funil" />);
+    expect(screen.queryByRole("combobox", {name:"Trocar Funil"})).toBeNull();
 
     await userEvent.click(await screen.findByRole("button", { name: /tag/i }));
     expect(await screen.findByRole("menuitem", { name: "google" })).toBeTruthy();

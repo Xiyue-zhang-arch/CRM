@@ -302,10 +302,10 @@ export function CustomerMemoryPanel({
               {row.expired && <span>已到期 · 停止使用</span>}
               {row.needs_review && <span>待复核 · 可能已过时，业务字段优先</span>}
             </div>
-            {row.ttl_expires_at && <p>有效至：{new Date(row.ttl_expires_at).toLocaleString()}</p>}
-            {row.review_due_at && <p>下次复核：{new Date(row.review_due_at).toLocaleString()}</p>}
+            {row.ttl_expires_at && <p>有效至：{new Date(row.ttl_expires_at).toLocaleString("zh-CN")}</p>}
+            {row.review_due_at && <p>下次复核：{new Date(row.review_due_at).toLocaleString("zh-CN")}</p>}
             <p className="text-xs break-all text-muted-foreground">
-              记忆 ID：{row.id} · 确认时间：{new Date(row.confirmed_at).toLocaleString()}
+              记忆 ID：{row.id} · 确认时间：{new Date(row.confirmed_at).toLocaleString("zh-CN")}
             </p>
             {row.review_reason?.startsWith("human_review:") && (
               <p>人工复核说明：{row.review_reason.slice(13)}</p>
@@ -528,7 +528,7 @@ function ConflictCard({
         </p>
       )}
       <p className="text-xs text-muted-foreground">
-        发现于 {new Date(conflict.created_at).toLocaleString()} ·
+        发现于 {new Date(conflict.created_at).toLocaleString("zh-CN")} ·
         需要停用锁定项时，请先在上方显式解锁。
       </p>
       {enabled && conflict.kind !== "l2_l1" && (

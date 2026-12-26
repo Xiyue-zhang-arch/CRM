@@ -118,7 +118,7 @@ export function AdminSidebar({ userEmail, variant = "desktop" }: AdminSidebarPro
   const marca = useMarcaDaInstalacao();
 
   return (
-    <aside
+    <aside data-app-sidebar=""
       className={cn(
         "flex flex-col border-r bg-card",
         isMobile ? "h-full w-full" : "hidden w-60 shrink-0 lg:flex",

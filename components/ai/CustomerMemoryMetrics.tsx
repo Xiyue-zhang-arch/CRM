@@ -131,7 +131,7 @@ function MetricsContent({ contactId }: { contactId: string }) {
             ID 去重。只统计可核验读取回执；未记录不代表没有使用偏好。
           </p>
           <p className="text-xs text-muted-foreground">
-            统计时间：{new Date(data.as_of).toLocaleString()}
+            统计时间：{new Date(data.as_of).toLocaleString("zh-CN")}
             。处理上方建议和下方冲突，或核对报告旁的纠正记录后，刷新查看变化。
           </p>
         </>

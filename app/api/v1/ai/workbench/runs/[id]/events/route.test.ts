@@ -48,7 +48,7 @@ describe("GET /api/v1/ai/workbench/runs/:id/events", () => {
             : [],
         error: null,
       })),
-      maybeSingle: vi.fn(async () => ({ data: { id: RUN_ID, status: "completed" }, error: null })),
+      maybeSingle: vi.fn(async () => ({ data: eventReads === 1 ? { id: RUN_ID, status: "running", preview: "你好🌏" } : { id: RUN_ID, status: "completed" }, error: null })),
     };
     vi.mocked(createAdminClient).mockReturnValue({ from: vi.fn(() => builder) } as never);
 
@@ -62,6 +62,8 @@ describe("GET /api/v1/ai/workbench/runs/:id/events", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toContain("text/event-stream");
     const body = await res.text();
+    expect(body).toContain('event: text_preview\ndata: {"event_type":"text_preview","text":"你好🌏"}');
+    expect(body.match(/^id:/gm)).toHaveLength(1);
     expect(body).toContain("id: 5\nevent: tool_completed");
     expect(body).toContain('"tool":"crm_find_contacts"');
     expect(filters).toContainEqual(["organization_id", ORG_A]);

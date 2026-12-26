@@ -59,9 +59,9 @@ export function AdminThreadClient({ conversationId }: Props) {
   const statusVariant = STATUS_VARIANT[conversation.status] ?? "outline";
 
   return (
-    <div className="flex min-w-0 flex-1 overflow-hidden">
+    <div className="flex min-w-0 flex-1 flex-col overflow-y-auto xl:flex-row xl:overflow-hidden">
       {/* ── Thread area ── */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col max-xl:min-h-[55dvh]">
         {/* Header */}
         <div className="flex items-center gap-3 border-b border-border px-4 py-3">
           <div className="min-w-0 flex-1">

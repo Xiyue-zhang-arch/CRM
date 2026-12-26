@@ -148,8 +148,8 @@ describe("escada de toques", () => {
   });
 
   it("escreve a espera em dias e horas, nunca em milissegundos", () => {
-    expect(rotuloDaEspera(DIA_MS)).toBe("Espera 1 dia");
-    expect(rotuloDaEspera(21 * DIA_MS)).toBe("Espera 21 dias");
-    expect(rotuloDaEspera(2 * 3_600_000)).toBe("Espera 2 horas");
+    expect(rotuloDaEspera(DIA_MS)).toBe("等待 1 天");
+    expect(rotuloDaEspera(21 * DIA_MS)).toBe("等待 21 天");
+    expect(rotuloDaEspera(2 * 3_600_000)).toBe("等待 2 小时");
   });
 });

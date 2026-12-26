@@ -138,7 +138,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     const llm = (organization?.settings as { llm?: unknown } | null)?.llm as
       { provider?: unknown; default_model?: unknown } | undefined;
     if (typeof llm?.provider !== "string" || typeof llm.default_model !== "string")
-      return fail("model_not_configured", "先配置组织默认模型；不会发送模拟请求。", 422, {
+      return fail("model_not_configured", "请先配置组织默认模型。", 422, {
         requestId,
       });
     provider = llm.provider;

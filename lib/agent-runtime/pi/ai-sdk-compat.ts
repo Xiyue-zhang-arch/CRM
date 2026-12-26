@@ -244,6 +244,7 @@ export interface PiAiSdkCallInput {
   steering?: AgentTurnInput["steering"];
   shouldStopAfterTurn?: AgentTurnInput["shouldStopAfterTurn"];
   onObservation?: AgentTurnInput["onObservation"];
+  onTextPreview?: AgentTurnInput["onTextPreview"];
   onEvent?: (event: AgentRuntimeEvent) => void | Promise<void>;
 }
 
@@ -284,6 +285,7 @@ export async function runPiAiSdkCall(input: PiAiSdkCallInput) {
     ...(input.afterToolCall ? { afterToolCall: input.afterToolCall } : {}),
     ...(input.steering ? { steering: input.steering } : {}),
     ...(input.onObservation ? { onObservation: input.onObservation } : {}),
+    ...(input.onTextPreview ? { onTextPreview: input.onTextPreview } : {}),
     ...(input.onEvent ? { onEvent: input.onEvent } : {}),
     ...(input.shouldStopAfterTurn ? { shouldStopAfterTurn: input.shouldStopAfterTurn } : {}),
   });

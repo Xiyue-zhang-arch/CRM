@@ -1,4 +1,5 @@
 "use client";
+import { traduzir } from "@/lib/i18n/dicionario";
 import Link from "next/link";
 
 import { Card } from "@/components/ui/card";
@@ -7,36 +8,8 @@ import type { LeadStage } from "@/lib/agent-engine/agent/lead-state";
 import type { EvolutionPayload } from "@/lib/ai/evolution/aggregate";
 import { ROTULO_DO_PASSO } from "@/lib/leads/agent-mapping";
 
-/**
- * Cada lacuna vira UMA frase que diz o problema e o conserto — número sem ação é
- * o "dado que não muda decisão" que a doutrina do sistema vivo proíbe.
- *
- * Duas honestidades que o texto tem que carregar, porque o dado tem:
- *  1. "não encontrou nada" CONTÉM "quase encontrou" — o agregador conta o quase-
- *     acerto dentro do mesmo laço das buscas sem resultado. Somar os dois como se
- *     fossem problemas separados infla a lacuna; por isso o segundo item começa
- *     com "Destas".
- *  2. lista vazia NÃO é boa notícia por si. Cada frase de elogio é uma afirmação
- *     sobre uma fonte diferente e só sai com a evidência daquela fonte — ver o
- *     docblock de `boaNoticia`, que é onde a regra vive.
- */
-
-/**
- * Os passos do atendimento em português de dono de negócio.
- *
- * ⚠️ VÊM DE `ROTULO_DO_PASSO`, e este arquivo NÃO tem a sua própria tradução.
- * A tela que conserta a lacuna (Funis) lista os passos por esses mesmos nomes; se
- * cada lado traduzisse o enum à sua maneira, o dono da clínica leria "entendendo
- * o que ele precisa" aqui, clicaria no botão e procuraria essa linha numa tela
- * que a chama "Em qualificação". Um nome por coisa é o que faz o botão levar a
- * algum lugar reconhecível.
- */
 function nomeiaPassos(steps: string[]): string {
-  return steps.map((s) => ROTULO_DO_PASSO[s as LeadStage] ?? s).join(", ");
-}
-
-function plural(n: number, um: string, muitos: string): string {
-  return n === 1 ? um : muitos;
+  return steps.map((step) => traduzir(ROTULO_DO_PASSO[step as LeadStage] ?? step, "zh-CN")).join("、");
 }
 
 interface Lacuna {
@@ -46,143 +19,67 @@ interface Lacuna {
   cta?: string;
 }
 
-/**
- * ⚠️ A PROMESSA "VOCÊ MESMO ESCOLHE" NÃO VALE PARA GANHO E PERDA.
- *
- * A tela de destino só oferece etapa de fechamento para «Ganho» e de perda para
- * «Perdido» (é o CHECK da 0084), e `is_won`/`is_lost` não são escritos por tela
- * nenhuma do produto. Num funil sem essas etapas, o usuário clica num botão que
- * promete que ele resolve e recebe "quem montou o funil precisa marcar". A
- * ressalva sai apenas quando um desses dois passos está na lacuna — anexá-la
- * sempre seria ruído no caso comum.
- */
-function ressalvaDeFechamento(steps: string[]): string {
-  const fechamento = steps.filter((s) => s === "won" || s === "lost");
-  if (fechamento.length === 0) return "";
-  const nomes = fechamento.map((s) => `«${ROTULO_DO_PASSO[s as LeadStage]}»`).join(" e ");
-  return (
-    ` ${nomes} ${plural(fechamento.length, "é exceção", "são exceção")}: ${plural(fechamento.length, "ele só pode apontar", "eles só podem apontar")} ` +
-    `para a etapa de fechamento ou de perda do funil. Se o seu funil não tem essas etapas, isso é com quem instalou o sistema.`
-  );
-}
-
 export function montaLacunas(gaps: EvolutionPayload["gaps"]): Lacuna[] {
   const out: Lacuna[] = [];
-
   for (const p of gaps.unmapped_agent_steps) {
+    const closing = p.steps.filter((s) => s === "won" || s === "lost");
+    const note = closing.length
+      ? `${nomeiaPassos(closing)}只能对应漏斗中相应的成交或流失阶段。如缺少这些阶段，请联系系统管理员。`
+      : "";
     out.push({
       chave: `unmapped-${p.pipeline_name}`,
-      // ⚠️ Este item NÃO afirma defeito, e isso é deliberado. A migration 0084 diz
-      // com todas as letras que um passo sem etapa é estado LEGÍTIMO ("Em separação"
-      // e "Pós-venda" não correspondem a passo nenhum do agente, e forçar mapeamento
-      // seria inventar semântica que o tenant não declarou). Escrever "conserte isto"
-      // mandaria o dono da clínica arrumar um funil que já está certo. O texto conta
-      // a CONSEQUÊNCIA e devolve a decisão para quem conhece o próprio negócio.
-      texto:
-        `No funil "${p.pipeline_name}", ${p.steps.length} ${plural(p.steps.length, "passo do atendimento não tem", "passos do atendimento não têm")} ` +
-        // "card" e não "cartão": é o nome que a tela do conserto usa na opção
-        // «Não mover o card». Um objeto, um nome — senão o usuário lê sobre
-        // "cartão" aqui e procura essa palavra lá.
-        `etapa correspondente: ${nomeiaPassos(p.steps)}. Quando o agente chega em um desses passos, o card do cliente ` +
-        `não se move — ele fica onde está. Às vezes isso é proposital: nem todo funil precisa de uma etapa para cada passo. ` +
-        `Mas se você esperava ver esses clientes andarem sozinhos no quadro, é aqui que falta o vínculo — e você mesmo ` +
-        `escolhe, passo a passo, para qual etapa o card vai.` +
-        ressalvaDeFechamento(p.steps),
-      // ⚠️ ESTE LINK É O QUE FECHA O CICLO. Antes ele apontava para o quadro com o
-      // verbo "Ver", porque não existia lugar nenhum no produto para escrever
-      // `agent_stage_hint` — o painel relatava uma lacuna e parava aí. Agora leva
-      // à tela que a conserta, e o verbo diz o que se faz lá.
+      texto: `${p.pipeline_name}中，${nomeiaPassos(p.steps)}尚未对应到漏斗阶段。到达这些步骤时，客户卡片会留在原处。如需自动移动，你可以自行设置对应关系。${note}`,
       href: "/app/settings/tenant/pipelines",
-      cta: "Escolher a etapa de cada passo",
+      cta: "配置步骤对应的阶段",
     });
   }
-
   if (gaps.knowledge_empty > 0) {
     out.push({
       chave: "knowledge-empty",
-      texto:
-        `${gaps.knowledge_empty} ${plural(gaps.knowledge_empty, "pergunta de cliente não encontrou", "perguntas de clientes não encontraram")} ` +
-        `resposta nos seus materiais. São os assuntos que ainda faltam escrever — cada um deles é uma conversa em que o ` +
-        `agente teve que improvisar ou passar adiante.`,
+      texto: `${gaps.knowledge_empty} 个客户问题未在知识库中找到可用的回答。请核对这些问题，补充缺少的资料。`,
       href: "/app/ai/knowledge/sources",
-      cta: "Abrir a base de conhecimento",
+      cta: "打开知识库",
     });
   }
-
   if (gaps.knowledge_near_misses > 0) {
     out.push({
       chave: "knowledge-near",
-      texto:
-        `Destas, ${gaps.knowledge_near_misses} ${plural(gaps.knowledge_near_misses, "chegou perto", "chegaram perto")}: ` +
-        `havia material parecido, mas não parecido o bastante para o agente arriscar usar. Aqui o conteúdo provavelmente ` +
-        `já existe — só está escrito com palavras diferentes das que o cliente usa. Vale reescrever esses materiais com as ` +
-        `perguntas do jeito que chegam.`,
+      texto: `其中 ${gaps.knowledge_near_misses} 个问题有相似资料，但匹配度未达到使用要求。可以按客户常用的问法改写资料。`,
       href: "/app/ai/knowledge/sources",
-      cta: "Abrir a base de conhecimento",
+      cta: "打开知识库",
     });
   }
-
   if (gaps.router_no_match > 0) {
     out.push({
       chave: "router-no-match",
-      texto:
-        `Em ${gaps.router_no_match} ${plural(gaps.router_no_match, "conversa", "conversas")} o agente não soube para qual ` +
-        `atendimento encaminhar e usou o atendimento padrão. Se isso se repete, falta cadastrar esse assunto no roteador ` +
-        `do seu número.`,
+      texto: `${gaps.router_no_match} 个会话未匹配分配规则，已转至默认客服。请检查是否需要增加相应规则。`,
       href: "/app/ai/routers",
-      cta: "Abrir os roteadores",
+      cta: "查看分配规则",
     });
   }
-
   if (gaps.router_failed > 0) {
     out.push({
       chave: "router-failed",
-      texto:
-        `Em ${gaps.router_failed} ${plural(gaps.router_failed, "conversa a leitura falhou", "conversas a leitura falhou")} ` +
-        `por problema técnico, e ela caiu no atendimento padrão. Isso não é configuração: é a IA que não respondeu na hora. ` +
-        `Se o número for alto, vale conferir a conexão com o provedor de IA.`,
+      texto: `${gaps.router_failed} 个会话因技术故障转至默认客服。请检查模型服务连接。`,
       href: "/app/ai/credentials",
-      cta: "Conferir a conexão de IA",
+      cta: "检查模型连接",
     });
   }
-
   return out;
 }
 
-/**
- * A boa notícia é feita de TRÊS afirmações independentes, e cada uma precisa da
- * sua própria evidência:
- *   • "toda pergunta encontrou resposta"  ← só vale se houve busca na base;
- *   • "toda conversa achou para onde ir"  ← só vale se houve decisão de rota;
- *   • "todo passo tem etapa que o recebe" ← só vale se EXISTE funil. A lacuna
- *     deriva das linhas de `crm_stages`: zero funis ⇒ zero lacunas, e o elogio
- *     seria sobre funis que não existem. E como o instalador não provisiona
- *     funil nenhum, esse é justamente o estado de instalação fresca.
- *
- * Um guarda único autorizaria as três com a evidência de uma: um tenant com
- * roteador configurado e base VAZIA tem decisões > 0 e a tela afirmaria "toda
- * pergunta encontrou resposta nos seus materiais" tendo havido ZERO perguntas.
- * O guarda tem que ter o tamanho da afirmação.
- */
 export function boaNoticia(buscas: number, decisoes: number, funis: number): string {
-  const partes: string[] = [];
-  if (buscas > 0) partes.push("toda pergunta encontrou resposta nos seus materiais");
-  if (decisoes > 0) partes.push("toda conversa achou para onde ir");
-  if (funis > 0) partes.push("todo passo do atendimento tem uma etapa do funil que o recebe");
-
-  const faltando: string[] = [];
-  if (buscas === 0) faltando.push("ninguém consultou sua base de conhecimento");
-  if (decisoes === 0) faltando.push("nenhuma conversa foi encaminhada");
-  if (funis === 0) faltando.push("você ainda não tem nenhum funil montado");
-
-  // Nenhuma evidência: a tela não tem o que elogiar, e dizer "nada travando"
-  // seco seria elogio. Abre pelo motivo, não pela boa notícia.
-  if (partes.length === 0) {
-    return `Ainda não dá para dizer se algo está travando: ${faltando.join(", ")}. Volte aqui depois que seu agente tiver atendido.`;
-  }
-  const frase = `Nada travando neste período: ${partes.join(", ")}.`;
-  if (faltando.length === 0) return frase;
-  return `${frase} Uma ressalva: ${faltando.join(", ")} — sobre isso não dá para dizer nem que está bem nem que está mal.`;
+  const results: string[] = [];
+  const missing: string[] = [];
+  if (buscas > 0) results.push("所有检索均找到匹配资料");
+  else missing.push("没有知识库检索记录");
+  if (decisoes > 0) results.push("所有会话均匹配分配规则");
+  else missing.push("没有会话分配记录");
+  if (funis > 0) results.push("每个接待步骤均有对应的漏斗阶段");
+  else missing.push("尚未创建销售漏斗");
+  if (!results.length) return `暂时无法判断是否存在问题。${missing.join("，")}。`;
+  return `本期检查结果正常。${results.join("，")}。` +
+    (missing.length ? `${missing.join("，")}，相关项目暂时无法评估。` : "");
 }
 
 export function EvolutionGaps({

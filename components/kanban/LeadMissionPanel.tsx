@@ -486,7 +486,7 @@ export function LeadMissionPanel({ leadId, pipelineId, open }: {
                 {history.map((command) => (
                   <p key={command.id}>
                     {command.kind === "pause_customer_send" ? "暂停" : "恢复"}：{command.reason}
-                    {command.created_at ? `（${new Date(command.created_at).toLocaleString()}）` : ""}
+                    {command.created_at ? `（${new Date(command.created_at).toLocaleString("zh-CN")}）` : ""}
                   </p>
                 ))}
               </div>

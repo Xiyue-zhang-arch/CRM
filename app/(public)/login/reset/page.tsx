@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { idiomaDoVisitante } from "@/lib/i18n/idiomaAnonimo";
 import { traduzir } from "@/lib/i18n/dicionario";
 
-export const metadata = { title: "Nova senha" };
+export const metadata = { title: "新密码" };
 
 export default async function ResetPasswordPage() {
   const supabase = await createClient();

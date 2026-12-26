@@ -202,7 +202,7 @@ export function ProdutosClient({
         // faria navegação de cliente para algo que não é tela.
         <a
           href="/api/v1/products/import"
-          download="modelo-catalogo.csv"
+          download="商品导入模板.csv"
           className="mb-4 inline-block text-xs text-muted-foreground underline"
           data-testid="modelo-planilha"
         >

@@ -46,22 +46,15 @@ import {
   type TipoDeFonteId,
 } from "@/lib/ai/rag/tipos-de-fonte";
 
-// Os DOIS exemplos ficam em português de propósito. O de FAQ é obrigação:
-// `## Pergunta:`/`## Resposta:` são os marcadores que
-// `lib/ai/rag/ingest/faq.ts` casa por regex de língua fixa, e um exemplo
-// traduzido ensinaria um formato que o parser recusa. O de documento vai junto
-// porque meio exemplo traduzido, meio não, dentro do mesmo campo, lê pior que
-// os dois iguais.
-const EXEMPLO_FAQ = `## Pergunta: Qual o prazo de entrega?
-## Resposta: De 2 a 3 dias úteis após a confirmação do pagamento.
+const EXEMPLO_FAQ = `## 问题：订单多久能送达？
+## 回答：确认付款后，通常需要 2 至 3 个工作日。
 
-## Pergunta: Vocês fazem troca?
-## Resposta: Sim, em até 30 dias, com o produto sem uso.`;
+## 问题：可以换货吗？
+## 回答：可以，商品未使用且包装完好时，可在签收后 30 天内申请换货。`;
 
-const EXEMPLO_DOCUMENTO = `# Política de troca
+const EXEMPLO_DOCUMENTO = `# 换货政策
 
-Aceitamos troca em até 30 dias da entrega, com o produto sem uso e na embalagem
-original. O frete de devolução é por nossa conta quando o defeito for de fábrica.`;
+签收后 30 天内，未使用且包装完好的商品可申请换货。因商品质量问题换货的运费由商家承担。`;
 
 interface Props {
   aberto: boolean;
@@ -240,7 +233,7 @@ export function NovoMaterialDialog({ aberto, onFechar, onCriado, podeIndexar }: 
               />
               {ePerguntaEResposta(tipo) ? (
                 <p className="text-xs text-text-muted">
-                  {t("Uma linha")} <code>## Pergunta:</code> {t("e uma")} <code>## Resposta:</code>{" "}
+                  {t("Uma linha")} <code>{t("## Pergunta:")}</code> {t("e uma")} <code>{t("## Resposta:")}</code>{" "}
                   {t("por item, separados por uma linha em branco.")}
                 </p>
               ) : null}

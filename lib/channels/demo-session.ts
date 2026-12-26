@@ -14,7 +14,7 @@ export async function ensureStoppedDemoChannelSession(
   organizationId: string,
   userId: string,
 ): Promise<string> {
-  const displayName = "演示会话（已停止，不连接外部渠道）";
+  const displayName = "本地会话（已停止）";
   const sessionRef = "crm-workbench-demo-stopped";
   const base = () =>
     admin
@@ -30,7 +30,7 @@ export async function ensureStoppedDemoChannelSession(
     () => base().is(ARCHIVED_AT, null).maybeSingle(),
     () => base().maybeSingle(),
   );
-  if (readError) throw new Error(`无法读取演示会话渠道：${readError.message}`);
+  if (readError) throw new Error(`无法读取本地会话渠道：${readError.message}`);
   if (existing) {
     const id = (existing as { id: string }).id;
     let updateQuery = admin
@@ -40,7 +40,7 @@ export async function ensureStoppedDemoChannelSession(
       .eq("id", id);
     if (!schemaOutdated) updateQuery = updateQuery.is(ARCHIVED_AT, null);
     const { error } = await updateQuery;
-    if (error) throw new Error(`无法确保演示渠道已停止：${error.message}`);
+    if (error) throw new Error(`无法确保渠道已停止：${error.message}`);
     return id;
   }
 
@@ -56,6 +56,6 @@ export async function ensureStoppedDemoChannelSession(
     } as never)
     .select("id")
     .single();
-  if (error || !data) throw new Error(`无法创建演示会话渠道：${error?.message ?? "未知错误"}`);
+  if (error || !data) throw new Error(`无法创建会话渠道：${error?.message ?? "未知错误"}`);
   return (data as { id: string }).id;
 }

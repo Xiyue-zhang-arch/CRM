@@ -147,7 +147,7 @@ export function SlaTimeline({ received_at, due_at, request_type }: SlaTimelinePr
                   D+{m.targetDay} — {t(m.label)}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {format(m.date, "dd 'de' MMM yyyy", { locale: localeDaData })}
+                  {format(m.date, "yyyy年M月d日", { locale: localeDaData })}
                 </p>
               </div>
             </li>

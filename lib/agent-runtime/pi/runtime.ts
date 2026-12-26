@@ -590,7 +590,25 @@ export class PiAgentRuntime implements AgentRuntime {
 
     const pendingEventDeliveries: Promise<void>[] = [];
     let eventDeliveryError: unknown;
+    // Read the live partial synchronously. Pi mutates it between events.
+    let previewText = "";
     agent.subscribe((event) => {
+      if (event.type === "message_start") previewText = "";
+      if (input.onTextPreview && event.type === "message_update") {
+        const update = event.assistantMessageEvent;
+        if (update.type === "text_delta" && update.delta) {
+          previewText += update.delta;
+          input.onTextPreview(previewText);
+        } else if (update.type === "toolcall_delta" || update.type === "toolcall_end") {
+          const block = update.type === "toolcall_end"
+            ? update.toolCall
+            : update.partial.content[update.contentIndex];
+          if (block?.type === "toolCall" && block.name === "submit_workbench_result") {
+            const summary = block.arguments?.summary;
+            if (typeof summary === "string" && summary) input.onTextPreview(summary);
+          }
+        }
+      }
       // Pi does not await subscribers. Capture this request before any async
       // product callback can let the next request replace its context probes.
       const probesForTurn = event.type === "turn_end" ? [...dynamicProbesInRequest] : [];

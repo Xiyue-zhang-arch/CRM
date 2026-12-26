@@ -202,6 +202,7 @@ export interface RunModelCallInput {
   tenantId: string;
   leadId?: string | null;
   jobId?: string | null;
+  streamWorkbenchText?: boolean;
   /** Root or specialist workbench run that owns this model usage. */
   workbenchRunId?: string | null;
   variantId?: string | null;
@@ -251,6 +252,7 @@ export interface RunModelCallInput {
   /** CRM policy callback; pricing stays inside this gateway. */
   shouldStopAfterTurn?: RunModelStopCallback;
   steering?: AgentTurnInput["steering"];
+  onTextPreview?: AgentTurnInput["onTextPreview"];
   onEvent?: (event: AgentRuntimeEvent) => void | Promise<void>;
 }
 
@@ -770,6 +772,7 @@ export async function runModelCall(
         );
       },
       ...(trace ? { onObservation: trace.onObservation } : {}),
+      ...(input.onTextPreview ? { onTextPreview: input.onTextPreview } : {}),
       ...(input.onEvent ? { onEvent: input.onEvent } : {}),
       runtime: deps.runtime ?? createAgentRuntime(),
     });

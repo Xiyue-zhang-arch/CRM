@@ -103,3 +103,9 @@ export function parseAcceptLanguage(header: string | null | undefined): Idioma |
   }
   return null;
 }
+
+// 旧组织和账号的语言设置仍可读取，界面默认显示简体中文。
+export function idiomaDaInterface(locale: string | null | undefined): Idioma {
+  const idioma = normalizarIdioma(locale);
+  return idioma === "pt-BR" ? IDIOMA_PADRAO : idioma;
+}

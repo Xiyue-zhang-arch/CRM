@@ -24,12 +24,12 @@ export interface FaqItem {
   locale: string;
 }
 
-const DEFAULT_LOCALE = "pt-BR";
+const DEFAULT_LOCALE = "zh-CN";
 
 /** Regex matching both `## Pergunta:` and `## P:` (case-insensitive). */
-const QUESTION_RE = /^##\s+(?:pergunta|p)\s*:/i;
+const QUESTION_RE = /^##\s+(?:问题|问|pergunta|pregunta|p)\s*[:：]/i;
 /** Regex matching both `## Resposta:` and `## R:` (case-insensitive). */
-const ANSWER_RE = /^##\s+(?:resposta|r)\s*:/i;
+const ANSWER_RE = /^##\s+(?:回答|答|resposta|respuesta|r)\s*[:：]/i;
 
 interface Frontmatter {
   locale: string;
@@ -114,11 +114,11 @@ export function parseFaqMarkdown(md: string): FaqItem[] {
     if (QUESTION_RE.test(line)) {
       flushItem();
       // Extract the question text after the marker (e.g. "## Pergunta: text here")
-      const colonIdx = line.indexOf(":");
+      const colonIdx = line.search(/[:：]/);
       currentQuestion = line.slice(colonIdx + 1).trim();
       inAnswer = false;
     } else if (ANSWER_RE.test(line)) {
-      const colonIdx = line.indexOf(":");
+      const colonIdx = line.search(/[:：]/);
       const firstLine = line.slice(colonIdx + 1).trim();
       currentAnswerLines = firstLine ? [firstLine] : [];
       inAnswer = true;
@@ -137,5 +137,8 @@ export function parseFaqMarkdown(md: string): FaqItem[] {
  */
 export function formatFaqChunk(item: FaqItem): string {
   const tagsStr = item.tags.length > 0 ? item.tags.join(", ") : "";
+  if (item.locale === "zh-CN") {
+    return `问题：${item.question}\n回答：${item.answer}${tagsStr ? `\n标签：${tagsStr}` : ""}`;
+  }
   return `Pergunta: ${item.question}\nResposta: ${item.answer}${tagsStr ? `\nTags: ${tagsStr}` : ""}`;
 }

@@ -7,11 +7,10 @@ export function SectionTokens() {
     <div className="ds-section">
       <h2 className="ds-display">Tokens</h2>
       <p className="ds-lede">
-        Foundation do sistema. Escala 4-base (4/8/12/16…) — granular o suficiente para densidade
-        compacta sem fragmentação. Nada decorativo: cada token resolve um problema operacional.
+        以 4 像素为基础单位，兼顾紧凑布局与阅读空间。
       </p>
 
-      <h3>Spacing scale (4-base)</h3>
+      <h3>间距刻度</h3>
       <div className="ds-card">
         <div style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: 12 }}>
           {SPACING.map((s) => (
@@ -32,7 +31,7 @@ export function SectionTokens() {
         </div>
       </div>
 
-      <h3>Radius</h3>
+      <h3>圆角</h3>
       <div className="ds-card" style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: 16 }}>
         {RADII.map((r) => (
           <div key={r.token} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -51,7 +50,7 @@ export function SectionTokens() {
         ))}
       </div>
 
-      <h3>Borders</h3>
+      <h3>边框</h3>
       <div className="ds-card" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         {BORDERS.map((b) => (
           <div key={b.token} style={{ display: "grid", gridTemplateColumns: "120px 200px 1fr", gap: 16, alignItems: "center" }}>
@@ -62,7 +61,7 @@ export function SectionTokens() {
         ))}
       </div>
 
-      <h3>Shadows</h3>
+      <h3>阴影</h3>
       <div className="ds-card" style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 16 }}>
         {SHADOWS.map((s) => (
           <div key={s.token} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -86,9 +85,9 @@ export function SectionTokens() {
         <table style={{ width: "100%", fontSize: 13, borderCollapse: "collapse" }}>
           <thead>
             <tr style={{ textAlign: "left", color: "var(--ds-text-muted)", fontSize: 11, textTransform: "uppercase", letterSpacing: "0.06em" }}>
-              <th style={{ padding: "8px 0" }}>Token</th>
-              <th>Valor</th>
-              <th>Uso</th>
+              <th style={{ padding: "8px 0" }}>样式变量</th>
+              <th>值</th>
+              <th>用途</th>
             </tr>
           </thead>
           <tbody>
@@ -103,7 +102,7 @@ export function SectionTokens() {
         </table>
       </div>
 
-      <h3>Motion (referência rápida)</h3>
+      <h3>动效参考</h3>
       <div className="ds-card" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16 }}>
         {Object.entries(MOTION).map(([k, m]) => (
           <div key={k} style={{ display: "flex", flexDirection: "column", gap: 6 }}>

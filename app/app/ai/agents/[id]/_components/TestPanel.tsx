@@ -243,7 +243,7 @@ export function TestPanel({ agent, draft, published, readOnly }: Props) {
               id="test-name"
               value={contactName}
               onChange={(e) => setContactName(e.target.value)}
-              placeholder="Maria"
+              placeholder="李梅"
               disabled={pending || readOnly}
             />
           </div>
@@ -293,8 +293,8 @@ export function TestPanel({ agent, draft, published, readOnly }: Props) {
                 {typeof result.latency_ms === "number" ? `${result.latency_ms}ms` : "—"}
               </Cell>
               <Cell label={t("Tokens in/out")}>
-                {result.tokens_in?.toLocaleString()??"—"} /{" "}
-                {result.tokens_out?.toLocaleString()??"—"}
+                {result.tokens_in?.toLocaleString("zh-CN")??"—"} /{" "}
+                {result.tokens_out?.toLocaleString("zh-CN")??"—"}
               </Cell>
               <Cell label={t("Custo (cents)")}>{result.cost_cents ?? "—"}</Cell>
             </div>

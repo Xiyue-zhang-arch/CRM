@@ -1,7 +1,7 @@
 import { AuditClient } from "./_client";
 
 export const metadata = {
-  title: "Audit Log — Admin",
+  title: "平台管理 · 审计日志",
 };
 
 export default function AdminAuditPage() {

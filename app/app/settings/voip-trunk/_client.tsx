@@ -147,7 +147,7 @@ retry_interval=60`
             <Label htmlFor="host">{t("Host")}</Label>
             <Input
               id="host"
-              placeholder="sip.provedor.example"
+              placeholder="sip.example.com"
               value={form.host}
               disabled={!canWrite}
               onChange={(e) => setForm((f) => ({ ...f, host: e.target.value }))}

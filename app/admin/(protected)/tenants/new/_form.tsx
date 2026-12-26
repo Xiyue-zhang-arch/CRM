@@ -232,7 +232,7 @@ export function NewTenantForm() {
               </Label>
               <Input
                 id="slug"
-                placeholder="tienda-de-maria"
+                placeholder="store-shanghai"
                 {...register("slug")}
                 onChange={(e) => handleSlugChange(e.target.value)}
                 aria-invalid={!!errors.slug}
@@ -307,7 +307,7 @@ export function NewTenantForm() {
               <Input
                 id="owner_email"
                 type="email"
-                placeholder="responsable@empresa.com"
+                placeholder="manager@example.com"
                 {...register("owner_email")}
                 aria-invalid={!!errors.owner_email}
               />
@@ -337,7 +337,7 @@ export function NewTenantForm() {
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => router.back()}
+                onClick={() => router.push("/admin/tenants")}
                 disabled={isSubmitting}
               >
                 {t("Cancelar")}

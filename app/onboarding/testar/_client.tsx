@@ -20,7 +20,7 @@ type Desfecho =
   | { tipo: "resposta"; texto: string }
   | { tipo: "erro"; mensagem: string };
 
-const EXEMPLO = "Oi! Vocês atendem hoje? Queria saber o preço.";
+const EXEMPLO = "你好，今天营业吗？我想了解一下价格。";
 
 export function TestarClient({ nome, agenteId, versaoId }: Props) {
   const t = useT();

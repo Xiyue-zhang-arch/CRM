@@ -245,6 +245,7 @@ describe("manifesto declarativo", () => {
   it("localiza e indica fallback para pt-BR", () => {
     const text = { "pt-BR": "Olá", es: "Hola" };
     expect(localize(text, "es")).toEqual({ text: "Hola", fallback: false });
+    expect(localize({ ...text, "zh-CN": "你好" }, "zh-CN")).toEqual({ text: "你好", fallback: false });
     expect(localize(text, "en-US")).toEqual({ text: "Olá", fallback: true });
   });
 

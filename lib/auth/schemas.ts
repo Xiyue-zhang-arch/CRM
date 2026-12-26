@@ -1,9 +1,36 @@
 import { z } from "zod";
 
-export const loginSchema = z.object({
-  email: z.string().email("Email inválido"),
-  password: z.string().min(8, "Senha deve ter pelo menos 8 caracteres"),
-});
+export function canonicalPhone(input: string) {
+  const digits = input.trim().replace(/[\s()-]/g, "");
+  return /^1[3-9]\d{9}$/.test(digits) ? "+86" + digits : digits;
+}
+export const loginPhoneSchema = z
+  .string()
+  .max(40)
+  .transform(canonicalPhone)
+  .pipe(z.string().regex(/^\+[1-9]\d{6,14}$/));
+export const loginSchema = z
+  .object({
+    // Keep the original form field for existing email clients and password managers.
+    method: z.enum(["email", "username", "phone"]).optional(),
+    email: z.string().trim().min(1, "请输入登录账号").max(254),
+    password: z.string().min(8, "Senha deve ter pelo menos 8 caracteres"),
+  })
+  .superRefine(({ method, email }, ctx) => {
+    const message =
+      method === "username"
+        ? /^[^@\s\p{Cc}]{1,64}$/u.test(email)
+          ? null
+          : "请输入邮箱中 @ 前的用户名"
+        : method === "phone"
+          ? loginPhoneSchema.safeParse(email).success
+            ? null
+            : "请输入手机号，境外号码请带国家区号"
+          : z.string().email().safeParse(email).success
+            ? null
+            : "Email inválido";
+    if (message) ctx.addIssue({ code: "custom", path: ["email"], message });
+  });
 
 export type LoginInput = z.infer<typeof loginSchema>;
 

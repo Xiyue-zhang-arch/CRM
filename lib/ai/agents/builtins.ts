@@ -1,3 +1,13 @@
+import { OPERATING_DEMO_TASK } from "./operating-copy";
+
+export const OPERATING_TASK = "请生成近 7 天经营报告，核查商机停滞、回款、任务进度和验收凭证。标注未接入的来源，给出优先跟进建议。";
+export { OPERATING_DEMO_TASK } from "./operating-copy";
+
+export const OPERATING_SCENARIOS: readonly BuiltinScenario[] = [
+  { title: "经营报告", task: OPERATING_TASK, harnessFocus: "只读查询，未接入的来源会标明" },
+  { title: "跨系统经营报告", task: OPERATING_DEMO_TASK, harnessFocus: "核对商机、回款、交付与验收" },
+];
+
 export type BuiltinAgentKey =
   "crm_intelligence" | "sales_operations" | "customer_communications" | "crm_supervisor";
 

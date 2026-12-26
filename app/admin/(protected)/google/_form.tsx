@@ -67,13 +67,12 @@ export function FormularioDoGoogle({
           */}
           <Input id="redirect" readOnly value={enderecoDeRetorno} data-testid="google-redirect" />
           <p className="text-xs text-muted-foreground">
-            Cole exatamente isto em &ldquo;URIs de redirecionamento autorizados&rdquo;, na tela
-            de credenciais do Google Cloud.
+            请将此地址原样粘贴到 Google Cloud 凭据页面的“已获授权的重定向 URI”中。
           </p>
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="client-id">ID do cliente</Label>
+          <Label htmlFor="client-id">客户端 ID</Label>
           <Input
             id="client-id"
             data-testid="google-client-id"

@@ -46,19 +46,22 @@ interface Props {
 }
 
 function paraMarkdown(itens: ItemDaFaq[]): string {
-  return itens.map((i) => `## Pergunta: ${i.question}\n## Resposta: ${i.answer}`).join("\n\n");
+  return itens.map((i) => `## 问题：${i.question}\n## 回答：${i.answer}`).join("\n\n");
 }
 
-export function EditarFaqDialog({ sourceId, nome, aberto, onFechar, onSalvo }: Props) {
+export function EditarFaqDialog(props: Props) {
+  if (!props.aberto) return null;
+  return <Editor key={props.sourceId} {...props} />;
+}
+
+function Editor({ sourceId, nome, onFechar, onSalvo }: Props) {
   const t = useT();
   const [texto, setTexto] = useState("");
-  const [carregando, setCarregando] = useState(false);
+  const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState(false);
 
   useEffect(() => {
-    if (!aberto) return;
     let vivo = true;
-    setCarregando(true);
     apiClient
       .get<{ data: { items: ItemDaFaq[] } }>(`/api/v1/ai/knowledge/sources/${sourceId}`)
       .then((res) => {
@@ -74,19 +77,16 @@ export function EditarFaqDialog({ sourceId, nome, aberto, onFechar, onSalvo }: P
     return () => {
       vivo = false;
     };
-  }, [aberto, sourceId]);
+  }, [sourceId]);
 
   async function salvar(): Promise<void> {
     const itens = parseFaqMarkdown(texto);
     if (itens.length === 0) {
-      // `## Pergunta:`/`## Resposta:` NÃO entram na tradução: são os marcadores
-      // que `lib/ai/rag/ingest/faq.ts` casa por regex de língua fixa. Traduzi-los
-      // faria a instrução ensinar um formato que o parser recusa.
       toast.error(
         t("Não achei nenhum par pergunta/resposta. Use uma linha") +
-          " ## Pergunta: " +
+          " ## 问题：" +
           t("e uma") +
-          " ## Resposta: " +
+          " ## 回答：" +
           t("por item."),
       );
       return;
@@ -105,7 +105,7 @@ export function EditarFaqDialog({ sourceId, nome, aberto, onFechar, onSalvo }: P
   }
 
   return (
-    <Dialog open={aberto} onOpenChange={(v) => !v && onFechar()}>
+    <Dialog open onOpenChange={(v) => !v && onFechar()}>
       <DialogContent className="flex max-h-[85vh] flex-col sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>
@@ -129,7 +129,7 @@ export function EditarFaqDialog({ sourceId, nome, aberto, onFechar, onSalvo }: P
             disabled={carregando || salvando}
           />
           <p className="text-xs text-text-muted">
-            {t("Uma linha")} <code>## Pergunta:</code> {t("e uma")} <code>## Resposta:</code>{" "}
+            {t("Uma linha")} <code>{t("## Pergunta:")}</code> {t("e uma")} <code>{t("## Resposta:")}</code>{" "}
             {t("por item, separados por uma linha em branco.")}
           </p>
         </div>

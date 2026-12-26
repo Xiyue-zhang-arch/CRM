@@ -14,7 +14,7 @@ const agents = [
   },
 ];
 const task = "检查商机的下一步";
-const taskPlaceholder = "例如：找出停滞商机并建议明天的跟进计划…";
+const taskLabel = "给 Agent 的任务";
 const missionLabel = "建立商机业务任务";
 const submissions: Record<string, unknown>[] = [];
 
@@ -87,10 +87,10 @@ async function openSettings(user: ReturnType<typeof userEvent.setup>) {
 
 async function submit(user: ReturnType<typeof userEvent.setup>) {
   if (screen.queryByRole("dialog")) await user.keyboard("{Escape}");
-  await user.type(screen.getByPlaceholderText(taskPlaceholder), task);
+  await user.type(screen.getByLabelText(taskLabel), task);
   await user.click(screen.getByRole("button", { name: "运行 Agent" }));
   await waitFor(() => expect(submissions).toHaveLength(1));
-  await waitFor(() => expect(screen.getByPlaceholderText(taskPlaceholder)).toHaveValue(""));
+  await waitFor(() => expect(screen.getByLabelText(taskLabel)).toHaveValue(""));
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   return submissions[0]!;
 }
@@ -160,7 +160,7 @@ describe("Workbench delegation follows the visible mode and CRM object", () => {
     await openSettings(user);
     expect(screen.getByLabelText(missionLabel)).toBeChecked();
     await user.keyboard("{Escape}");
-    await user.type(screen.getByPlaceholderText(taskPlaceholder), task);
+    await user.type(screen.getByLabelText(taskLabel), task);
     await user.click(screen.getByRole("button", { name: "运行 Agent" }));
     expect(screen.getByRole("dialog")).toHaveTextContent("填写业务验收条件");
     expect(submissions).toHaveLength(0);
@@ -168,7 +168,7 @@ describe("Workbench delegation follows the visible mode and CRM object", () => {
     await user.keyboard("{Escape}");
     await user.click(screen.getByRole("button", { name: "运行 Agent" }));
     await waitFor(() => expect(submissions).toHaveLength(1));
-    await waitFor(() => expect(screen.getByPlaceholderText(taskPlaceholder)).toHaveValue(""));
+    await waitFor(() => expect(screen.getByLabelText(taskLabel)).toHaveValue(""));
     expect(submissions[0]).toMatchObject({
       mode: "act",
       scope: { leadId: "lead-1" },

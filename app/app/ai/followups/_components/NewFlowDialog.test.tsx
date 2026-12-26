@@ -47,7 +47,7 @@ function montar() {
 async function preencheEEnvia(nome: string): Promise<HTMLElement> {
   const user = userEvent.setup({ delay: null });
   montar();
-  const campo = screen.getByLabelText("Nome");
+  const campo = screen.getByLabelText("Nome do fluxo");
   await user.type(campo, nome);
   await user.click(screen.getByRole("button", { name: "Criar fluxo" }));
   return campo;

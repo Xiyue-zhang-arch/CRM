@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { idiomaDoVisitante } from "@/lib/i18n/idiomaAnonimo";
 import { traduzir } from "@/lib/i18n/dicionario";
 
-export const metadata = { title: "Criar conta" };
+export const metadata = { title: "创建账户" };
 
 /**
  * Aceita `?invite=<token>`: é o caminho de quem foi convidado e ainda não tem
@@ -86,7 +86,7 @@ export default async function SignupPage({
         <p className="text-sm text-muted-foreground">
           {convite
             ? t("Crie sua senha para entrar na empresa que te convidou")
-            : `${t("Comece a usar o")} ${branding().name} ${t("em minutos")}`}
+            : idioma === "zh-CN" ? `创建你的 ${branding().name} 工作空间` : `${t("Comece a usar o")} ${branding().name} ${t("em minutos")}`}
         </p>
       </div>
 

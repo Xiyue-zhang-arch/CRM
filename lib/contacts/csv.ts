@@ -117,7 +117,6 @@ export function decodificarBytesDeTexto(bytes: ArrayBuffer | Uint8Array): BytesD
   }
 
   const latin = new TextDecoder("windows-1252").decode(buf);
-  // eslint-disable-next-line no-control-regex -- é exatamente o que se procura
   if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(latin)) return { binario: true };
   return { texto: semBom(latin) };
 }
@@ -246,13 +245,13 @@ function detectDelimiter(text: string): string {
  * normalizados ("Data de Nascimento" → data_de_nascimento).
  */
 const HEADER_ALIASES: Record<string, readonly string[]> = {
-  name: ["name", "nome", "cliente"],
-  display_name: ["display_name", "apelido", "nome_de_exibicao"],
-  email: ["email", "e_mail"],
-  phone_number: ["phone_number", "telefone", "whatsapp", "celular", "fone"],
+  name: ["姓名", "名称", "联系人", "name", "nome", "cliente"],
+  display_name: ["显示名称", "昵称", "display_name", "apelido", "nome_de_exibicao"],
+  email: ["邮箱", "电子邮箱", "email", "e_mail"],
+  phone_number: ["电话", "手机号", "联系电话", "phone_number", "telefone", "whatsapp", "celular", "fone"],
   cpf: ["cpf"],
-  birthdate: ["birthdate", "nascimento", "data_de_nascimento", "aniversario"],
-  tags: ["tags", "etiquetas", "grupos"],
+  birthdate: ["生日", "出生日期", "birthdate", "nascimento", "data_de_nascimento", "aniversario"],
+  tags: ["标签", "tags", "etiquetas", "grupos"],
 };
 
 function normalizaHeader(h: string): string {

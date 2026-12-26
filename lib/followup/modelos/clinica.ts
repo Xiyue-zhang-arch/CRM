@@ -36,13 +36,13 @@ const MIN_MS = 60_000;
 const DIA_MS = 86_400_000;
 
 /** Quem responde um follow-up está falando com o atendimento, não com o fluxo. */
-const O_ATENDIMENTO_ASSUME = "O paciente respondeu — quem segue a conversa é o atendimento.";
+const O_ATENDIMENTO_ASSUME = "客户已回复，由客服继续沟通。";
 
 export const MODELOS_DE_CLINICA: readonly ModeloDeFollowup[] = [
   {
     id: "clinica-consulta-retomada",
     nicho: "clinica",
-    nome: "Consulta · retomar quem sumiu na marcação",
+    nome: "就诊预约跟进",
     jornada: "Consulta",
     resumo:
       "O paciente perguntou sobre consulta, a conversa parou antes de marcar e ninguém voltou nela.",
@@ -58,25 +58,25 @@ export const MODELOS_DE_CLINICA: readonly ModeloDeFollowup[] = [
     }),
     grafo: montarEscada({
       prazoDeRespostaMs: 2 * DIA_MS,
-      sim: { rotulo: "Quer marcar", padrao: "quero" },
+      sim: { rotulo: "希望预约", padrao: "帮我预约" },
       notaDeResposta: O_ATENDIMENTO_ASSUME,
       toques: [
         {
-          rotulo: "Retoma a marcação",
+          rotulo: "跟进预约",
           texto:
-            "Oi! Ficamos de acertar o horário da sua consulta e a conversa parou por aqui. Quer que eu veja o que ainda está livre?",
+            "你好，上次咨询后还没有确定时间。如果仍有需要，可以回复“帮我预约”，我来查询可选时段。",
         },
         {
           esperaAntesMs: 2 * DIA_MS,
-          rotulo: "Pergunta o período",
+          rotulo: "询问方便的时段",
           texto:
-            "Passando de novo por aqui 🙂 Se ainda quiser marcar, me diz só o melhor período para você — manhã ou tarde — que eu procuro um horário.",
+            "你好，如果还想预约，请告诉我上午还是下午方便，我会根据你的时间查询。",
         },
         {
           esperaAntesMs: 4 * DIA_MS,
-          rotulo: "Último toque",
+          rotulo: "最后一次提醒",
           texto:
-            "Esta é a última vez que eu apareço sobre isso. Se quiser retomar a marcação, é só me responder a qualquer momento. Se preferir deixar para mais para a frente, tudo bem também.",
+            "这是本次预约的最后一次提醒。如果之后有需要，随时可以回复这条消息。",
         },
       ],
     }),
@@ -85,7 +85,7 @@ export const MODELOS_DE_CLINICA: readonly ModeloDeFollowup[] = [
   {
     id: "clinica-exame-marcar",
     nicho: "clinica",
-    nome: "Exame · marcar o exame que foi pedido",
+    nome: "检查预约跟进",
     jornada: "Exame",
     resumo:
       "Saiu o pedido de exame e o paciente ainda não marcou. O fluxo cobra por duas semanas e sai de cena.",
@@ -99,28 +99,28 @@ export const MODELOS_DE_CLINICA: readonly ModeloDeFollowup[] = [
     }),
     grafo: montarEscada({
       prazoDeRespostaMs: 3 * DIA_MS,
-      sim: { rotulo: "Quer marcar", padrao: "quero" },
+      sim: { rotulo: "希望预约", padrao: "帮我预约" },
       notaDeResposta: O_ATENDIMENTO_ASSUME,
       toques: [
         {
           // Um dia de espera, e não zero: a etapa quase sempre muda DURANTE a
           // conversa, e mandar na mesma hora é falar por cima de quem atende.
           esperaAntesMs: DIA_MS,
-          rotulo: "Oferece marcar",
+          rotulo: "询问预约意向",
           texto:
-            "Oi! Sobre o exame que foi pedido: quer que eu veja os horários para você? Me responde aqui que eu organizo.",
+            "你好，你之前咨询的检查还没有预约。如需查询可选时段，请回复“帮我预约”。",
         },
         {
           esperaAntesMs: 3 * DIA_MS,
-          rotulo: "Pergunta o período",
+          rotulo: "询问方便的时段",
           texto:
-            "Ainda dá para marcar o seu exame. Me diz o período que funciona melhor — manhã ou tarde — e eu procuro uma data.",
+            "你好，如果还需要安排检查，可以告诉我上午或下午哪个时段更方便。",
         },
         {
           esperaAntesMs: 5 * DIA_MS,
-          rotulo: "Encerra e libera",
+          rotulo: "结束预约跟进",
           texto:
-            "Último lembrete sobre o exame 🙂 Se quiser marcar, me responde que eu vejo uma data. E se você já tiver feito em outro lugar, me avisa que eu encerro por aqui.",
+            "这是本次检查预约的最后一次提醒。如果已经在别处安排好了，可以告诉我，我会结束跟进。",
         },
       ],
     }),
@@ -129,7 +129,7 @@ export const MODELOS_DE_CLINICA: readonly ModeloDeFollowup[] = [
   {
     id: "clinica-cirurgia-decisao",
     nicho: "clinica",
-    nome: "Cirurgia · acompanhar a decisão",
+    nome: "术前咨询跟进",
     jornada: "Cirurgia",
     resumo:
       "Quem foi avaliado e não marcou não desistiu: está decidindo. O fluxo acompanha por quase três meses, sem pressionar.",
@@ -145,32 +145,32 @@ export const MODELOS_DE_CLINICA: readonly ModeloDeFollowup[] = [
     }),
     grafo: montarEscada({
       prazoDeRespostaMs: 5 * DIA_MS,
-      sim: { rotulo: "Quer retomar", padrao: "quero" },
+      sim: { rotulo: "希望继续咨询", padrao: "继续咨询" },
       notaDeResposta: O_ATENDIMENTO_ASSUME,
       toques: [
         {
           esperaAntesMs: 3 * DIA_MS,
-          rotulo: "Abre para dúvidas",
+          rotulo: "询问是否需要答疑",
           texto:
-            "Oi! Sei que essa decisão não é simples e não tem pressa nenhuma da nossa parte. Ficou alguma dúvida do que foi conversado na consulta? Pode perguntar por aqui.",
+            "你好，上次沟通后还有哪些疑问？你可以在这里留言，不必急着作决定。",
         },
         {
           esperaAntesMs: 10 * DIA_MS,
-          rotulo: "Oferece rever condições",
+          rotulo: "确认安排和准备事项",
           texto:
-            "Passando para saber como você está pensando. Se quiser rever as condições, o preparo ou as datas possíveis, me chama que eu explico tudo de novo com calma.",
+            "你好，如果想再了解安排、准备事项或可选日期，可以留言，我会请同事协助。",
         },
         {
           esperaAntesMs: 21 * DIA_MS,
-          rotulo: "Convida a retomar",
+          rotulo: "邀请继续咨询",
           texto:
-            "Faz um tempo que a gente não conversa sobre o seu caso. Se quiser retomar, me responde aqui que eu vejo uma data com a equipe.",
+            "距离上次沟通已经有一段时间。如果希望再次咨询，请回复“继续咨询”，我来联系团队确认时间。",
         },
         {
           esperaAntesMs: 30 * DIA_MS,
-          rotulo: "Deixa a porta aberta",
+          rotulo: "告知后续联系方式",
           texto:
-            "Esta é a minha última mensagem sobre isso — não quero incomodar. Se em algum momento você quiser retomar, é só me escrever: o seu histórico continua com a gente.",
+            "这是本次咨询的最后一次提醒。以后需要继续沟通时，随时可以在这里留言。",
         },
       ],
     }),
@@ -179,7 +179,7 @@ export const MODELOS_DE_CLINICA: readonly ModeloDeFollowup[] = [
   {
     id: "clinica-falta-remarcar",
     nicho: "clinica",
-    nome: "Falta · remarcar quem não veio",
+    nome: "未到场改期跟进",
     jornada: "Falta",
     resumo:
       "A falta foi confirmada na agenda e o horário ficou vago. O fluxo oferece outra data em vez de deixar o paciente sumir.",
@@ -189,7 +189,7 @@ export const MODELOS_DE_CLINICA: readonly ModeloDeFollowup[] = [
     gatilho: () => ({ kind: "appointment_no_show", cancel_on_reply: true }),
     grafo: montarEscada({
       prazoDeRespostaMs: 2 * DIA_MS,
-      sim: { rotulo: "Quer remarcar", padrao: "remarcar" },
+      sim: { rotulo: "希望改期", padrao: "帮我改期" },
       notaDeResposta: O_ATENDIMENTO_ASSUME,
       toques: [
         {
@@ -197,21 +197,21 @@ export const MODELOS_DE_CLINICA: readonly ModeloDeFollowup[] = [
           // registrada logo depois do horário, e o paciente pode estar a
           // caminho, preso no trânsito ou resolvendo o que o fez faltar.
           esperaAntesMs: 120 * MIN_MS,
-          rotulo: "Oferece outra data",
+          rotulo: "询问改期意向",
           texto:
-            "Oi! Vi que a gente não conseguiu se encontrar no horário de hoje. Acontece 🙂 Quer que eu veja outra data para você?",
+            "你好，今天没能按原定时间见面。如需另选日期，请回复“帮我改期”，我来查询可用时段。",
         },
         {
           esperaAntesMs: 2 * DIA_MS,
-          rotulo: "Pede dia e período",
+          rotulo: "询问日期和时段",
           texto:
-            "Consigo encaixar você em outro horário. Me diz o dia da semana e o período que funcionam melhor para você.",
+            "你好，如果希望调整时间，请告诉我星期几和哪个时段更方便，我来查询。",
         },
         {
           esperaAntesMs: 5 * DIA_MS,
-          rotulo: "Encerra o assunto",
+          rotulo: "结束跟进",
           texto:
-            "Se ainda quiser remarcar, é só me responder. Depois desta eu paro de lembrar, para não encher a sua caixa de mensagem 🙂",
+            "如果之后想重新安排时间，可以直接回复这条消息。此次提醒后，我们将停止跟进。",
         },
       ],
     }),

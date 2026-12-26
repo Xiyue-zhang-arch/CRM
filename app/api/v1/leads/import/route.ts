@@ -287,20 +287,16 @@ export async function GET(): Promise<Response> {
   const authz = await requireRole("agent", { requestId, resource: "crm_leads" });
   if (!authz.ok) return authz.response;
 
-  // ⚠️ VALOR E TAGS ENTRE ASPAS, e não é estilo: "12.500,00" tem uma vírgula
-  // dentro, e o delimitador desta planilha É a vírgula. Sem as aspas o modelo
-  // que a gente entrega seria lido errado pelo importador que a gente escreveu —
-  // e a primeira coisa que a pessoa faz é mandar o modelo de volta.
   const modelo = [
-    "nome,nome do contato,telefone,email,valor,origem,tags,observacao",
-    'Reforma do apartamento 402,Ana Souza,11988887777,ana@exemplo.com,"12.500,00",indicacao,"quente;retorno",Pediu orcamento para junho',
-    'Plano anual,Bruno Lima,(21) 97777-6666,,"1.200,00",site,,Veio pelo formulario',
+    "商机名称,联系人,电话,邮箱,金额,来源,标签,备注",
+    "办公室改造,陈晨,,chen@example.invalid,12500.00,客户转介绍,重点客户,确认工期与报价",
+    "年度服务,梁晓,,liang@example.invalid,1200.50,官网,续约,跟进续约时间",
   ].join("\n");
 
   return new Response(`﻿${modelo}\n`, {
     headers: {
       "content-type": "text/csv; charset=utf-8",
-      "content-disposition": 'attachment; filename="modelo-leads.csv"',
+      "content-disposition": 'attachment; filename="leads.csv"',
       "x-request-id": requestId,
     },
   });

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
 import type * as UseCasesModule from "@/hooks/ai/useCases";
@@ -60,6 +60,11 @@ describe("CaseList", () => {
     expect(screen.getByText("Aguardando o cliente")).toBeInTheDocument();
     expect(screen.queryByText("awaiting_human")).not.toBeInTheDocument();
     expect(screen.queryByText("awaiting_lead")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText("Cliente pede desconto acima do permitido"));
+    fireEvent.click(screen.getByRole("button", { name: "Voltar Casos" }));
+    expect(screen.queryByRole("button", { name: "Voltar Casos" })).toBeNull();
+    fireEvent.click(screen.getByText("Aguardando CPF do cliente"));
+    expect(screen.getByRole("button", { name: "Voltar Casos" })).toBeInTheDocument();
   });
 
   it("estado vazio ensina o que é um caso", () => {

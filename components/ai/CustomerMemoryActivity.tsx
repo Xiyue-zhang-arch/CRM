@@ -182,9 +182,9 @@ function Activity({ contactId, readOnly }: { contactId: string; readOnly: boolea
                   {sourceLabels[row.source_kind] ?? "记忆整理"} · {labels[row.state]}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  创建于 {new Date(row.created_at).toLocaleString()}
+                  创建于 {new Date(row.created_at).toLocaleString("zh-CN")}
                   {["queued", "retry_wait"].includes(row.state)
-                    ? ` · 计划执行 ${new Date(row.run_after).toLocaleString()}`
+                    ? ` · 计划执行 ${new Date(row.run_after).toLocaleString("zh-CN")}`
                     : ""}
                 </p>
                 {row.state === "completed" && (

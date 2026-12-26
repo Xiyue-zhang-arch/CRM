@@ -6,7 +6,7 @@ import { traduzir } from "@/lib/i18n/dicionario";
 
 import { FormularioDeCadastro } from "./_form";
 
-export const metadata = { title: "Cadastro na instalação" };
+export const metadata = { title: "注册设置" };
 export const dynamic = "force-dynamic";
 
 /**

@@ -123,7 +123,7 @@ export function NewContactDialog({ open, onOpenChange, nomeInicial, onCriado }: 
           </div>
           <div className="space-y-2">
             <Label htmlFor="tagsRaw">{t("Tags (separadas por vírgula)")}</Label>
-            <Input id="tagsRaw" placeholder="vip, recompra" {...form.register("tagsRaw")} />
+            <Input id="tagsRaw" placeholder="重点客户, 复购" {...form.register("tagsRaw")} />
           </div>
           {serverError && (
             <p className="text-sm text-error-fg">{serverError}</p>

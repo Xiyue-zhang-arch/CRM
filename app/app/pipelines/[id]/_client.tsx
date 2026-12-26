@@ -25,6 +25,7 @@ import { FilterBar } from "@/components/kanban/FilterBar";
 import { BulkActionBar } from "@/components/kanban/BulkActionBar";
 import { NewLeadDialog } from "@/components/kanban/NewLeadDialog";
 import { Button } from "@/components/ui/button";
+import { ParentLink } from "@/components/shell/ParentLink";
 import { Plus } from "@/lib/ui/icons";
 import type { LeadFilters } from "@/lib/kanban/filters";
 import { applyFilters, filtersFromParams, filtersToParams } from "@/lib/kanban/filters";
@@ -32,9 +33,11 @@ import { applyFilters, filtersFromParams, filtersToParams } from "@/lib/kanban/f
 export function PipelinePageClient({
   pipelineId,
   initialName,
+  alternatives = [],
 }: {
   pipelineId: string;
   initialName: string;
+  alternatives?: { id: string; name: string }[];
 }) {
   const t = useT();
   const { data, isLoading, error, pulses, realtimeStatus, seguranca } = useBoard(pipelineId);
@@ -87,6 +90,23 @@ export function PipelinePageClient({
       data-refetch-divergencias={seguranca.divergencias}
       data-refetch-em={seguranca.ultimaVerificacao ?? ""}
     >
+      <div className="flex flex-wrap items-center gap-2">
+        <ParentLink href="/app/kanban" label="Funis" />
+        {alternatives.length > 0 && (
+          <select
+            aria-label={t("Trocar") + " " + t("Funil")}
+            className="h-10 w-40 max-w-full cursor-pointer truncate rounded-xl border px-3 text-sm font-medium lg:h-9"
+            value=""
+            onChange={(event) => {
+              const id = event.currentTarget.value;
+              if (id) router.push(`/app/pipelines/${encodeURIComponent(id)}`);
+            }}
+          >
+            <option value="" disabled>{t("Trocar")} {t("Funil")}</option>
+            {alternatives.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+        )}
+      </div>
       {/* `flex-col` no mobile: nome de funil comprido (é texto livre, sem
           limite curto) + botão na mesma linha sem quebra empurrava o botão pra
           fora da viewport em telas estreitas. De `sm:` pra cima volta a ser

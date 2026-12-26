@@ -39,6 +39,9 @@ describe("escolher o pacote pelo que o dono escreveu", () => {
     expect(escolherPacotePorTexto("Agência de arquitetura").id).toBe("servicos");
     expect(escolherPacotePorTexto("Curso online de inglês").id).toBe("curso");
     expect(escolherPacotePorTexto("Loja de roupas").id).toBe("loja");
+    expect(escolherPacotePorTexto("上海口腔诊所").id).toBe("clinica");
+    expect(escolherPacotePorTexto("企业培训").id).toBe("curso");
+    expect(escolherPacotePorTexto("办公用品零售").id).toBe("loja");
   });
 
   it("cai no genérico quando não reconhece — nunca em nada", () => {
@@ -57,7 +60,7 @@ describe("o pedido", () => {
   it("leva o exemplo do ramo, não uma descrição do formato em prosa", () => {
     // Descrever o formato produz JSON válido com conteúdo de manual de vendas.
     const { prompt } = pedidoDeSugestao(CTX, escolherPacotePorTexto("clínica"));
-    expect(prompt).toContain("Consulta marcada");
+    expect(prompt).toContain("预约成功");
     expect(prompt).toContain("Clínica Bem Viver");
     expect(prompt).toContain("Atendimento odontológico");
   });
@@ -66,7 +69,7 @@ describe("o pedido", () => {
     // Sem isto o modelo devolve o exemplo de volta, e toda clínica do mundo
     // termina com o mesmo quadro.
     const { prompt } = pedidoDeSugestao(CTX, escolherPacotePorTexto("clínica"));
-    expect(prompt).toMatch(/não copie/i);
+    expect(prompt).toContain("不要照搬");
   });
 
   it("proíbe explicitamente a língua de manual de vendas", () => {

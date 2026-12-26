@@ -91,7 +91,7 @@ export function FeishuBinding() {
         <div className="mt-3 rounded-md bg-muted p-3 text-sm">
           <p>请私聊已安装的应用机器人，发送以下整行口令；仅显示本次，十分钟后失效：</p>
           <code className="mt-2 block break-all select-all">{message}</code>
-          <p className="mt-2 text-xs text-muted-foreground">有效期至 {new Date(expiresAt).toLocaleString()}</p>
+          <p className="mt-2 text-xs text-muted-foreground">有效期至 {new Date(expiresAt).toLocaleString("zh-CN")}</p>
         </div>
       )}
       <button className="mt-3 block text-sm underline" disabled={busy}

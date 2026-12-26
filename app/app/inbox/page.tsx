@@ -6,7 +6,7 @@ import { InboxLayout } from "@/components/inbox/InboxLayout";
 import { traduzir } from "@/lib/i18n/dicionario";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Inbox" };
+export const metadata: Metadata = { title: "会话收件箱" };
 
 export default async function InboxPage({
   searchParams,

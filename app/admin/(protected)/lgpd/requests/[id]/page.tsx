@@ -1,7 +1,7 @@
 import { LgpdRequestAdminDetail } from "./_client";
 
 export const metadata = {
-  title: "Solicitação LGPD — Admin",
+  title: "隐私保护申请",
 };
 
 export default async function AdminLgpdRequestPage({

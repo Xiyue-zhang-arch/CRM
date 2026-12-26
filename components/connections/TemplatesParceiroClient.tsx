@@ -142,7 +142,7 @@ export function TemplatesParceiroClient() {
             <input
               value={nome}
               onChange={(e) => setNome(e.target.value)}
-              placeholder="nome_do_modelo"
+              placeholder="template_name"
               aria-label={t("Nome do modelo")}
               className="h-9 flex-1 rounded-md border border-input bg-background px-2 text-sm"
             />
@@ -295,7 +295,7 @@ export function TemplatesParceiroClient() {
                       traduzida como "Activar" (o toggle de automações em
                       RulesTab.tsx) — mesma palavra fonte, sentido diferente
                       ("Llamar", não "Activar"). Texto puro evita a tradução errada. */}
-                  <option value="phone_number">Ligar</option>
+                  <option value="phone_number">{t("Ligar")}</option>
                 </select>
                 <input
                   value={b.texto}

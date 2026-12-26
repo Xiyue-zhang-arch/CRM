@@ -201,9 +201,9 @@ function UsageCard({
         </p>
         <p className="break-all">
           确认人：{row.confirmed_by ?? "历史记录未提供"} ·{" "}
-          {row.confirmed_at ? new Date(row.confirmed_at).toLocaleString() : "时间未记录"}
+          {row.confirmed_at ? new Date(row.confirmed_at).toLocaleString("zh-CN") : "时间未记录"}
         </p>
-        <p>读取时间：{new Date(row.used_at).toLocaleString()}</p>
+        <p>读取时间：{new Date(row.used_at).toLocaleString("zh-CN")}</p>
       </details>
       {row.current_version_changed && (
         <p className="text-xs">记忆已有后续变更，请以当前客户记忆面板为准。</p>

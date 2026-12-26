@@ -19,11 +19,10 @@ export function SectionMotion() {
 
   return (
     <div className="ds-section">
-      <h2 className="ds-display">Motion</h2>
+      <h2 className="ds-display">动效</h2>
       <p className="ds-lede">
-        Motion serve à legibilidade do estado, não ao show. Quatro durações canônicas (
-        <span className="ds-mono">120 / 200 / 320 / 420ms</span>) com curvas distintas para distintos
-        propósitos. Easing nunca linear — sempre cubic-bezier intencional.
+        动效帮助区分界面状态。四种时长（
+        <span className="ds-mono">120 / 200 / 320 / 420ms</span>）分别采用不同的缓动曲线。
       </p>
 
       <div className="ds-card" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12, marginBottom: 18 }}>
@@ -36,9 +35,9 @@ export function SectionMotion() {
         ))}
       </div>
 
-      <h3>Page transition (fade + slide)</h3>
+      <h3>页面切换</h3>
       <div className="ds-card">
-        <button className="ds-btn ds-btn--secondary" onClick={() => setPageKey((k) => k + 1)}>Trocar página</button>
+        <button className="ds-btn ds-btn--secondary" onClick={() => setPageKey((k) => k + 1)}>切换页面</button>
         <div
           key={pageKey}
           style={{
@@ -49,9 +48,9 @@ export function SectionMotion() {
             animation: "ds-page-in 320ms cubic-bezier(0.16, 1, 0.3, 1)",
           }}
         >
-          <div className="ds-display" style={{ fontSize: 20, fontWeight: 600 }}>Página {pageKey + 1}</div>
+          <div className="ds-display" style={{ fontSize: 20, fontWeight: 600 }}>页面 {pageKey + 1}</div>
           <p style={{ fontSize: 13, color: "var(--ds-text-muted)", marginTop: 6 }}>
-            Sem flicker. Fade em opacidade + 6px de subida. 320ms · ease-out exponencial.
+            淡入并向上移动 6 像素，持续 320 毫秒。
           </p>
         </div>
         <style jsx>{`
@@ -62,62 +61,62 @@ export function SectionMotion() {
         `}</style>
       </div>
 
-      <h3>Modal · enter/exit</h3>
+      <h3>弹窗进入与退出</h3>
       <div className="ds-card">
-        <button className="ds-btn ds-btn--primary" onClick={() => setModal(true)}>Abrir</button>
+        <button className="ds-btn ds-btn--primary" onClick={() => setModal(true)}>打开</button>
         {modal && (
           <div className="ds-modal-backdrop" onClick={() => setModal(false)}>
             <div className="ds-modal" onClick={(e) => e.stopPropagation()}>
-              <div className="ds-display" style={{ fontSize: 18, fontWeight: 600 }}>Confirma envio?</div>
+              <div className="ds-display" style={{ fontSize: 18, fontWeight: 600 }}>确认发送？</div>
               <p style={{ fontSize: 13, color: "var(--ds-text-muted)", margin: "8px 0 16px" }}>
-                Backdrop · 200ms fade. Modal · 320ms slide-up + scale 0.985→1.
+                遮罩淡入 200 毫秒，弹窗上移并放大，持续 320 毫秒。
               </p>
-              <button className="ds-btn ds-btn--primary" onClick={() => setModal(false)}>Fechar</button>
+              <button className="ds-btn ds-btn--primary" onClick={() => setModal(false)}>关闭</button>
             </div>
           </div>
         )}
       </div>
 
-      <h3>Toast · slide-in</h3>
+      <h3>通知滑入</h3>
       <div className="ds-card">
-        <button className="ds-btn ds-btn--secondary" onClick={() => setToast(true)}>Disparar toast</button>
+        <button className="ds-btn ds-btn--secondary" onClick={() => setToast(true)}>显示通知</button>
         {toast && (
           <div style={{ position: "fixed", bottom: 24, right: 24, zIndex: 60 }}>
             <div className="ds-toast">
               <div style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--ds-info)", marginTop: 6 }} />
               <div>
-                <div style={{ fontWeight: 500, fontSize: 13.5 }}>Pedido marcado como pago</div>
-                <div style={{ fontSize: 12, color: "var(--ds-text-muted)" }}>#12.443 · sincronizando…</div>
+                <div style={{ fontWeight: 500, fontSize: 13.5 }}>订单已标记为已付款</div>
+                <div style={{ fontSize: 12, color: "var(--ds-text-muted)" }}>#12443 · 已同步</div>
               </div>
             </div>
           </div>
         )}
       </div>
 
-      <h3>Hover states</h3>
+      <h3>悬停状态</h3>
       <div className="ds-grid-3">
         <div className="ds-card ds-card--interactive">
-          <div className="ds-key">Card hover</div>
-          <p style={{ fontSize: 12, color: "var(--ds-text-muted)", marginTop: 6 }}>border + translateY(-1px) + shadow.</p>
+          <div className="ds-key">卡片悬停</div>
+          <p style={{ fontSize: 12, color: "var(--ds-text-muted)", marginTop: 6 }}>边框与位移</p>
         </div>
         <div className="ds-card">
-          <div className="ds-key">Button hover</div>
-          <button className="ds-btn ds-btn--primary" style={{ marginTop: 8 }}>Hover me</button>
+          <div className="ds-key">按钮悬停</div>
+          <button className="ds-btn ds-btn--primary" style={{ marginTop: 8 }}>试试悬停</button>
         </div>
         <div className="ds-card">
-          <div className="ds-key">List item hover</div>
+          <div className="ds-key">列表项悬停</div>
           <div className="ds-list-item" style={{ marginTop: 8 }}>
             <div className="ds-avatar ds-avatar--sm">MS</div>
-            <div className="body"><div className="title">Maria Silva</div><div className="preview">Hover para destacar…</div></div>
+            <div className="body"><div className="title">李梅</div><div className="preview">悬停突出显示</div></div>
             <div className="meta"><span className="ts">14h32</span></div>
           </div>
         </div>
       </div>
 
-      <h3>Drag & drop preview (kanban)</h3>
+      <h3>拖放预览</h3>
       <div className="ds-card">
         <button className="ds-btn ds-btn--secondary" onClick={() => setDrag((d) => !d)}>
-          {drag ? "Soltar" : "Simular drag"}
+          {drag ? "松开" : "开始拖动"}
         </button>
         <div
           className="ds-kanban-card"
@@ -131,30 +130,30 @@ export function SectionMotion() {
           }}
         >
           <div className="row">
-            <span className="title">Pedido #12.443</span>
+            <span className="title">订单 #12443</span>
             <span className="value">R$ 1.234,56</span>
           </div>
-          <div style={{ fontSize: 12, color: "var(--ds-text-muted)" }}>Maria Silva · pix</div>
+          <div style={{ fontSize: 12, color: "var(--ds-text-muted)" }}>李梅 · Pix</div>
         </div>
       </div>
 
-      <h3>Skeleton shimmer</h3>
+      <h3>骨架屏渐变</h3>
       <div className="ds-card" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         <div className="ds-skel" style={{ width: "60%", height: 14 }} />
         <div className="ds-skel" style={{ width: "85%", height: 12 }} />
         <div className="ds-skel" style={{ width: "40%", height: 12 }} />
       </div>
 
-      <h3>Stagger reveal</h3>
+      <h3>依次显示</h3>
       <div className="ds-card">
-        <button className="ds-btn ds-btn--secondary" onClick={() => setStaggerKey((k) => k + 1)}>Replay stagger</button>
+        <button className="ds-btn ds-btn--secondary" onClick={() => setStaggerKey((k) => k + 1)}>重播</button>
         <div className="ds-stagger" key={staggerKey} style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 8 }}>
-          {["Maria Silva", "João Pereira", "Ana Beatriz", "Carlos Lima", "Fernanda Reis"].map((n) => (
+          {["李梅", "吴涛", "陈欣", "王磊", "张婷"].map((n) => (
             <div key={n} className="ds-list-item">
               <div className="ds-avatar ds-avatar--sm">{n.split(" ").map((p) => p[0]).join("")}</div>
               <div className="body">
                 <div className="title">{n}</div>
-                <div className="preview">Mensagem de exemplo…</div>
+                <div className="preview">消息内容</div>
               </div>
               <div className="meta"><span className="ts">14h32</span></div>
             </div>

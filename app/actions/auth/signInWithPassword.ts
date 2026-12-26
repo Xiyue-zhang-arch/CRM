@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { resolveLoginIdentity } from "@/lib/auth/login-identity";
 import { safeNext } from "@/lib/auth/safe-next";
 
 import { createClient } from "@/lib/supabase/server";
@@ -51,13 +52,14 @@ export async function signInWithPassword(input: LoginInput, next?: string): Prom
   // Antes de falar com o GoTrue: sem isto, tentar senha era de graça e
   // ilimitado (issue #64). Conta por IP e por conta — o ataque distribuído
   // contra um e-mail só não aparece na contagem por IP.
-  if (
-    (await authRateLimited("login", null, AUTH_LIMITS.login)) ||
-    (await contaBloqueadaPorFalhas(parsed.data.email, AUTH_LIMITS.login))
-  ) {
+  const limited = await authRateLimited("login", null, AUTH_LIMITS.login);
+  const identity = limited ? null : await resolveLoginIdentity(parsed.data).catch(() => null);
+  const account =
+    identity?.email || identity?.phone || (parsed.data.method ?? "email") + ":" + parsed.data.email;
+  if (limited || (await contaBloqueadaPorFalhas(account, AUTH_LIMITS.login))) {
     await audit({
       action: "auth.login_rate_limited",
-      metadata: { email_hash: hashEmail(parsed.data.email) },
+      metadata: { email_hash: hashEmail(account) },
       requestId,
       ip,
       userAgent,
@@ -65,19 +67,21 @@ export async function signInWithPassword(input: LoginInput, next?: string): Prom
     return { ok: false, error: "rate_limited" };
   }
 
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email: parsed.data.email,
-    password: parsed.data.password,
-  });
+  const password = parsed.data.password;
+  const { data, error } = identity?.phone
+    ? await supabase.auth.signInWithPassword({ phone: identity.phone, password })
+    : identity?.email
+      ? await supabase.auth.signInWithPassword({ email: identity.email, password })
+      : { data: { user: null }, error: { message: "Invalid login credentials" } };
 
   if (error || !data.user) {
     // Só senha errada gasta o orçamento da conta.
-    await registrarFalhaDeLogin(parsed.data.email, AUTH_LIMITS.login);
+    await registrarFalhaDeLogin(account, AUTH_LIMITS.login);
     await audit({
       action: "auth.login_failed",
       metadata: {
-        email_hash: hashEmail(parsed.data.email),
-        reason: error?.message ?? "unknown",
+        email_hash: hashEmail(account),
+        reason: "invalid_credentials",
       },
       requestId,
       ip,

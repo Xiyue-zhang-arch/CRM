@@ -149,14 +149,14 @@ export function VersionHistory({ agentId, versions, readOnly }: Props) {
               </Badge>
               <span className="font-mono">v{v.version_number}</span>
               <span className="text-xs text-muted-foreground">
-                {new Date(v.created_at).toLocaleString()}
+                {new Date(v.created_at).toLocaleString("zh-CN")}
               </span>
               <span className="font-mono text-xs text-muted-foreground">
                 {v.provider}/{v.model}
               </span>
               {v.published_at ? (
                 <span className="text-xs text-muted-foreground">
-                  {t("publicada em")} {new Date(v.published_at).toLocaleString()}
+                  {t("publicada em")} {new Date(v.published_at).toLocaleString("zh-CN")}
                 </span>
               ) : null}
               <div className="ml-auto flex gap-2">

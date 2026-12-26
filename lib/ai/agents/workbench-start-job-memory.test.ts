@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   event: vi.fn(async () => 1),
   query: vi.fn(),
   admin: vi.fn(),
+  save: vi.fn(),
   collaboration: vi.fn(),
   selectPlan: vi.fn(),
 }));
@@ -48,6 +49,7 @@ vi.mock("@/lib/ai/agents/collaboration", () => ({
 vi.mock("@/lib/ai/agents/workbench-collaboration", () => ({
   runWorkbenchCollaboration: mocks.collaboration,
 }));
+import { OPERATING_DEMO_TASK, OPERATING_TASK } from "./builtins";
 import { runWorkbenchStartJob } from "./workbench-start-job";
 
 const job = {
@@ -68,13 +70,18 @@ const policyRow = {
   published_at: "2026-10-01T00:00:00Z",
 };
 
+let builtinKey: string | null;
+let task: string;
 beforeEach(() => {
+  builtinKey = null;
+  task = "Check CRM";
   vi.clearAllMocks();
   mocks.selectPlan.mockReturnValue(null);
   mocks.collaboration.mockResolvedValue(null);
   mocks.model.mockRejectedValue(new Error("stop_after_model_input"));
   mocks.query.mockImplementation(async (sql: string) => ({
-    rows: sql.includes("from org_memory_pointers") ? [policyRow] : [],
+    rows: sql.includes("from org_memory_pointers") ? [policyRow] : sql.includes("with deals as")
+      ? [{ snapshot: { at: "2026-12-01T00:00:00Z", leads: [], tasks: [] } }] : [],
   }));
   mocks.admin.mockReturnValue({
     from: (table: string) => {
@@ -84,18 +91,26 @@ beforeEach(() => {
               id: "run1",
               status: "running",
               agent_id: "agent1",
-              task: "Check CRM",
+              task,
               mode: "inspect",
               runtime_state: { versionId: "agent-version1" },
               mission_id: null,
               scope: {},
               budget: {},
             }
-          : table === "ai_agent_action_proposals"
+          : table === "ai_agents" ? { builtin_key: builtinKey } : table === "ai_agent_action_proposals"
             ? []
             : null;
       const builder = {
         select: () => builder,
+        upsert: () => builder,
+        order: () => builder,
+        limit: () => builder,
+        update: (row: unknown) => {
+          mocks.save(row);
+          return builder;
+        },
+        in: () => builder,
         eq: () => builder,
         maybeSingle: async () => ({ data, error: null }),
         then: (resolve: (result: unknown) => unknown) =>
@@ -103,6 +118,44 @@ beforeEach(() => {
       };
       return builder;
     },
+  });
+});
+
+describe("Supervisor reporting", () => {
+  it.each([OPERATING_TASK, OPERATING_DEMO_TASK])("preloads read-only reports for %s", async (prompt) => {
+    builtinKey = "crm_supervisor";
+    task = prompt;
+    await expect(runWorkbenchStartJob(job, pool, "worker1")).rejects.toThrow("stop_after_model_input");
+    const input = mocks.model.mock.calls[0]![1];
+    expect(input.messages[0].content).toContain(prompt === OPERATING_TASK ? "财务接口未接入" : "跨系统经营报告｜");
+    expect(Object.keys(input.tools)).toEqual(["submit_workbench_result"]);
+    expect(mocks.selectPlan).not.toHaveBeenCalled();
+  });
+  it("persists the computed snapshot alongside the supervisor summary", async () => {
+    builtinKey = "crm_supervisor";
+    task = OPERATING_TASK;
+    mocks.model.mockImplementationOnce(async (_deps, input) => {
+      await input.tools.submit_workbench_result.execute({
+        summary: "当前没有商机。", evidence: [], missingInformation: [], nextStep: "", wakeCondition: "none",
+      });
+      return { result: { text: "", turnCount: 1, runtimeMessages: [] }, events: [] };
+    });
+    await runWorkbenchStartJob(job, pool, "worker1");
+    expect(mocks.save).toHaveBeenCalledWith(expect.objectContaining({
+      status: "completed",
+      final_text: "当前没有商机。",
+      runtime_state: expect.objectContaining({ operatingDashboard: expect.objectContaining({ demo:false, leads:0 }) }),
+    }));
+  });
+  it.each(["crm_supervisor","sales_operations"])("limits ad hoc reporting to the supervisor (%s)", async (key) => {
+    builtinKey = key;
+    await expect(runWorkbenchStartJob(job, pool, "worker1")).rejects.toThrow("stop_after_model_input");
+    const input = mocks.model.mock.calls[0]![1];
+    expect(Boolean(input.tools.crm_operating_report)).toBe(key === "crm_supervisor");
+    if (key === "crm_supervisor") {
+      const response = await input.tools.crm_operating_report.execute({ days: 7 });
+      expect(response.report).toContain("财务接口未接入");
+    }
   });
 });
 

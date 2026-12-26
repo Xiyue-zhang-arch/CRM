@@ -6,7 +6,7 @@ import { traduzir } from "@/lib/i18n/dicionario";
 
 import { FormularioDeComportamento } from "./_form";
 
-export const metadata = { title: "Comportamento da instalação" };
+export const metadata = { title: "系统行为设置" };
 export const dynamic = "force-dynamic";
 
 /**

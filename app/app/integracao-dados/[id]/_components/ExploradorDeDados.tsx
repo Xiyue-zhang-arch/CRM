@@ -341,7 +341,7 @@ export function ExploradorDeDados({ connectionId }: Props) {
                   {selecionada.schema}.{selecionada.nome}
                 </span>
                 <span className="text-muted-foreground">
-                  ~{selecionada.estimativaLinhas.toLocaleString()} {t("linhas (estimativa)")}
+                  ~{selecionada.estimativaLinhas.toLocaleString("zh-CN")} {t("linhas (estimativa)")}
                 </span>
               </div>
               <div className="flex items-center gap-2">

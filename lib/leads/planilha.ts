@@ -41,14 +41,14 @@ import { precoParaCentavos } from "@/lib/schemas/produtos";
 
 /** Como cada coluna pode vir escrita. A primeira forma é a que a gente sugere. */
 const COLUNAS: Record<string, readonly string[]> = {
-  titulo: ["nome", "titulo", "título", "lead", "negocio", "negócio", "oportunidade", "empresa", "assunto"],
-  contato: ["nome do contato", "contato", "responsavel", "responsável", "pessoa"],
-  telefone: ["telefone", "celular", "whatsapp", "fone", "phone"],
-  email: ["email", "e-mail"],
-  descricao: ["descricao", "descrição", "observacao", "observação", "observacoes", "observações", "notas", "detalhes"],
-  valor: ["valor", "preco", "preço", "ticket", "value"],
-  origem: ["origem", "fonte", "canal", "source"],
-  etiquetas: ["tags", "etiquetas", "marcadores"],
+  titulo: ["商机名称", "商机", "标题", "名称", "nome", "titulo", "título", "lead", "negocio", "negócio", "oportunidade", "empresa", "assunto"],
+  contato: ["联系人", "联系人姓名", "联系人名称", "nome do contato", "contato", "responsavel", "responsável", "pessoa"],
+  telefone: ["电话", "手机号", "联系电话", "telefone", "celular", "whatsapp", "fone", "phone"],
+  email: ["邮箱", "电子邮箱", "email", "e-mail"],
+  descricao: ["备注", "描述", "descricao", "descrição", "observacao", "observação", "observacoes", "observações", "notas", "detalhes"],
+  valor: ["金额", "商机金额", "valor", "preco", "preço", "ticket", "value"],
+  origem: ["来源", "渠道", "origem", "fonte", "canal", "source"],
+  etiquetas: ["标签", "tags", "etiquetas", "marcadores"],
 };
 
 function normalizarCabecalho(texto: string): string {

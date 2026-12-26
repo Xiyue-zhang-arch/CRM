@@ -233,3 +233,10 @@ describe("normalizaData recusa data com forma certa e dia inexistente", () => {
     expect(normalizaData("29/02/2023")).toBeNull();
   });
 });
+
+it("识别中文联系人表头", () => {
+  expect(mapHeader(["姓名", "手机号", "邮箱", "生日", "标签"])).toMatchObject({
+    indices: { name: 0, phone_number: 1, email: 2, birthdate: 3, tags: 4 },
+    motivo: null,
+  });
+});

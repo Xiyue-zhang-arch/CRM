@@ -64,7 +64,7 @@ export const REGISTRO_DE_IDIOMAS = [
   },
   {
     codigo: "pt-BR",
-    nomeNativo: "Português (BR)",
+    nomeNativo: "葡萄牙语（巴西）",
     rotuloCurto: "PT",
     tagBcp47: "pt-BR",
     subtagsDoNavegador: ["pt"],
@@ -100,6 +100,7 @@ function ehVisivel(idioma: IdiomaDoRegistro): idioma is IdiomaVisivel {
 
 /** Os idiomas que aparecem, na ordem do registro — o padrão do produto primeiro. */
 export const IDIOMAS_VISIVEIS: readonly IdiomaVisivel[] = REGISTRO_DE_IDIOMAS.filter(ehVisivel);
+export const IDIOMAS_DA_INTERFACE = IDIOMAS_VISIVEIS.filter(({ codigo }) => codigo !== "pt-BR");
 
 /** Os que ainda não aparecem: citados na mensagem dos gates, para quem contribui saber que não precisa deles. */
 export const IDIOMAS_EM_CONSTRUCAO: readonly IdiomaDoRegistro[] = REGISTRO_DE_IDIOMAS.filter(

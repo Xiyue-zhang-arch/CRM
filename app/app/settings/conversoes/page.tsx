@@ -56,7 +56,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { FormularioDeConversoes } from "./_form";
 import { FormularioDeConversoesGoogle } from "./_formGoogle";
 
-export const metadata = { title: "Conversões" };
+export const metadata = { title: "转化" };
 export const dynamic = "force-dynamic";
 
 /** O que a volta do OAuth do Google Ads diz, traduzido — ver o callback. */

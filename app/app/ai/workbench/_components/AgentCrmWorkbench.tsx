@@ -1,4 +1,10 @@
 "use client";
+import {ArrowUpRight,ArrowUp,Plus,History,SlidersHorizontal,Layers3,ChevronDown} from "lucide-react";
+import {SavedShelf, ReplyActions,type SavedRun} from "./WorkbenchActions";
+import glass from "./WorkbenchGlass.module.css";
+import { operatingSummaryLabel, operatingTaskLabel } from "@/lib/ai/agents/operating-copy";
+import { OperatingDashboard } from "./OperatingDashboard";
+import type { OperatingDashboardData } from "@/lib/ai/agents/operating-report";
 import { OntologyEvidence } from "./OntologyEvidence";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -98,6 +104,7 @@ type Detail = Run & {
     blocked_reason: string | null;
     deadline_at: string | null;
   } | null;
+  runtime_state?: { textPreview?: string; operatingDashboard?: OperatingDashboardData };
   events: EventRow[];
   proposals: Proposal[];
   specialists: Array<{
@@ -238,6 +245,10 @@ const fetchDetail = async (runId: string): Promise<Detail> => {
       : undefined;
   return {
     ...loaded,
+    task: operatingTaskLabel(loaded.task),
+    final_text: loaded.runtime_state?.operatingDashboard?.demo && loaded.final_text
+      ? operatingSummaryLabel(loaded.final_text)
+      : loaded.final_text,
     status,
     error_code:
       loaded.error_code ??
@@ -252,13 +263,19 @@ export function AgentCrmWorkbench({
   canCopy,
   initialLead,
   readOnly = false,
+  themeControl,
 }: {
   agents: Agent[];
   modelConfigured: boolean;
   canCopy: boolean;
   readOnly?: boolean;
+  themeControl?: React.ReactNode;
   initialLead?: { id: string; title: string; pipelineId: string } | null;
 }) {
+  const shelf = useRef<HTMLButtonElement>(null);
+  const [saved,setSaved]=useState<SavedRun[]>([]);
+  const [liked,setLiked]=useState<string[]>([]);
+  const [seen,setSeen]=useState<string[]>([]);
   const [agentId, setAgentId] = useState(agents[0]?.id ?? "");
   const [task, setTask] = useState("");
   const [mode, setMode] = useState<"inspect" | "act">(initialLead ? "act" : "inspect");
@@ -415,8 +432,10 @@ export function AgentCrmWorkbench({
     followMessages.current = true;
     setTurnMotion({ key: `submitted:${++submissionSequence.current}`, live: true });
     setSubmittedTask(task.trim());
+    setTask("");
     if (detail) setPreviousTurns((turns) => [...turns, detail]);
     setDetail(null);
+    let acknowledged = false;
     const observableChecks = [
       ...(observableLeadStatus
         ? [{ kind: "lead_status" as const, equals: observableLeadStatus }]
@@ -449,7 +468,9 @@ export function AgentCrmWorkbench({
       });
       const body = await response.json();
       if (!response.ok) throw new Error(body.error?.message ?? "运行失败");
-      const runId = body.data.run_id as string;
+      const runId = body.data?.run_id;
+      if (typeof runId !== "string" || !runId) throw new Error("未收到运行编号，请先查看最近运行");
+      acknowledged = true;
       // The server acknowledged a durable queued run. Retain its identity before
       // reading details, so a temporary read/stream failure cannot invite a
       // duplicate submission and the existing lifecycle refresh can recover it.
@@ -466,7 +487,6 @@ export function AgentCrmWorkbench({
         proposals: [],
         specialists: [],
       });
-      setTask("");
       setDelegateMission(false);
       setAcceptanceCriteria("");
       setObservableLeadStatus("");
@@ -477,6 +497,8 @@ export function AgentCrmWorkbench({
       const [finalDetail] = await Promise.all([fetchDetail(runId), loadRuns()]);
       setDetail(finalDetail);
     } catch (cause) {
+      // A detail or stream error after acceptance must not invite a duplicate run.
+      if (!acknowledged) setTask(task);
       setError(cause instanceof Error ? cause.message : "运行失败");
     } finally {
       busyRef.current = false;
@@ -513,7 +535,14 @@ export function AgentCrmWorkbench({
           const dataLine = block.split("\n").find((line) => line.startsWith("data: "));
           if (!dataLine) continue;
           try {
-            const event = JSON.parse(dataLine.slice(6)) as EventRow;
+            const event = JSON.parse(dataLine.slice(6)) as EventRow & { text?: string };
+            if (event.event_type === "text_preview" && typeof event.text === "string") {
+              const textPreview = event.text;
+              setDetail((current) => current?.id === runId && ["queued", "running"].includes(current.status)
+                ? { ...current, runtime_state: { ...current.runtime_state, textPreview } }
+                : current);
+              continue;
+            }
             if (!event.sequence || event.sequence <= sequence) continue;
             sequence = event.sequence;
             const eventStatus = statusFromWorkbenchEvent(event.event_type);
@@ -681,6 +710,9 @@ export function AgentCrmWorkbench({
   );
   const cannotStart = busy || activeRun;
   const displayedTask = detail?.task || submittedTask;
+  const preview = detail && (["queued", "running"].includes(detail.status) ||
+    (busy && !detail.final_text && ["completed", "partial"].includes(detail.status)))
+    ? detail.runtime_state?.textPreview : undefined;
   const latestEvent = detail?.events.at(-1);
   const conflictNotice = detail ? expertConflictNotice(detail.events) : null;
 
@@ -688,8 +720,12 @@ export function AgentCrmWorkbench({
     const messages = messagesRef.current;
     // Reading earlier messages is intentional. Polls/results must not pull the
     // operator back down; submitting a new task or opening history opts in.
-    if (messages && followMessages.current) messages.scrollTop = messages.scrollHeight;
-  }, [detail?.id, detail?.status, detail?.final_text, submittedTask, previousTurns.length]);
+    if (messages && followMessages.current) {
+      const board = messages.querySelector('[aria-label="当前运行"] [data-operating-board]');
+      if (board) messages.scrollTop += board.getBoundingClientRect().top - messages.getBoundingClientRect().top - 12;
+      else messages.scrollTop = messages.scrollHeight;
+    }
+  }, [detail?.id, detail?.status, detail?.final_text, preview, submittedTask, previousTurns.length]);
 
   useEffect(() => {
     const runId = detail?.id;
@@ -778,10 +814,11 @@ export function AgentCrmWorkbench({
   return (
     <div
       data-agent-workbench
-      className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border bg-card"
+      className={glass.shell+" flex h-full min-h-0 min-w-0 flex-col overflow-hidden"}
     >
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b p-3 sm:px-5">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <div className={glass.mark}><Layers3 size={21}/></div>
           <label htmlFor="agent-picker" className="sr-only">
             内置 Agent
           </label>
@@ -808,27 +845,29 @@ export function AgentCrmWorkbench({
             {scopeLabel || "当前组织"}
           </span>
         </div>
-        <div className="flex items-center gap-1">
+        <div className={glass.tools}>
+          {themeControl}
+          <SavedShelf saved={saved} anchor={shelf} clear={()=>setSaved([])} open={id=>void openHistory(id)} disabled={cannotStart}/>
           <button
             ref={settingsButtonRef}
             onClick={() => openPanel("settings")}
             className="min-h-11 rounded-md px-3 py-2 text-sm hover:bg-muted lg:min-h-9"
           >
-            任务设置
+            <SlidersHorizontal size={15}/>任务设置
           </button>
           <button
             ref={detailsButtonRef}
             onClick={() => openPanel("details")}
             className="min-h-11 rounded-md px-3 py-2 text-sm hover:bg-muted lg:min-h-9"
           >
-            运行详情{pending.length > 0 ? ` · ${pending.length} 待确认` : ""}
+            <History size={15}/>运行详情{pending.length > 0 ? ` · ${pending.length} 待确认` : ""}
           </button>
           <button
             disabled={cannotStart}
             onClick={resetConversation}
             className="min-h-11 rounded-md border px-3 py-2 text-sm disabled:opacity-50 lg:min-h-9"
           >
-            新对话
+            <Plus size={16}/>新对话
           </button>
         </div>
       </header>
@@ -845,14 +884,15 @@ export function AgentCrmWorkbench({
         className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-4 sm:p-6"
       >
         {!detail && !submittedTask && previousTurns.length === 0 && (
-          <div className="mx-auto max-w-2xl py-8 sm:py-14">
+          <div className={glass.welcome}>
+            <div aria-hidden="true" className={glass.sculpture}><i/><i/><i/></div>
             <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
               今天想推进哪件事？
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">
               {selected?.description || "选择 Agent，输入目标，从真实 CRM 上下文开始。"}
             </p>
-            <div className="mt-5 grid gap-2 sm:grid-cols-2">
+            <div className={glass.scenarios}>
               {selected?.scenarios.map((scenario) => (
                 <button
                   key={scenario.title}
@@ -862,7 +902,7 @@ export function AgentCrmWorkbench({
                   }}
                   className="rounded-lg border border-border bg-surface p-4 text-left text-sm transition-colors hover:bg-muted"
                 >
-                  <span className="block font-medium">{scenario.title}</span>
+                  <ArrowUpRight size={17}/><span className="block font-medium">{scenario.title}</span>
                   <span className="mt-1 block text-xs text-muted-foreground">
                     {scenario.harnessFocus}
                   </span>
@@ -872,17 +912,17 @@ export function AgentCrmWorkbench({
           </div>
         )}
         {previousTurns.map((turn) => (
-          <section key={turn.id} className="mx-auto max-w-3xl space-y-3" aria-label="之前的运行">
+          <section key={turn.id} className={turn.runtime_state?.operatingDashboard ? "mx-auto w-full max-w-[1600px] space-y-3" : "mx-auto max-w-3xl space-y-3"} aria-label="之前的运行">
             <p className="ml-auto w-fit max-w-[90%] rounded-xl bg-muted px-4 py-3 text-sm break-words whitespace-pre-wrap">
               {turn.task}
             </p>
             <article className="rounded-lg bg-surface p-4 text-sm leading-6 break-words whitespace-pre-wrap">
-              {turn.final_text || `运行状态：${turn.status}`}
+              {turn.runtime_state?.operatingDashboard?.version === 1 ? <OperatingDashboard data={turn.runtime_state.operatingDashboard} summary={turn.final_text} /> : turn.final_text || `运行状态：${turn.status}`}
             </article>
           </section>
         ))}
         {displayedTask && (
-          <section className="mx-auto max-w-3xl space-y-3" aria-label="当前运行">
+          <section className={detail?.runtime_state?.operatingDashboard ? "mx-auto w-full max-w-[1600px] space-y-3" : "mx-auto max-w-3xl space-y-3"} aria-label="当前运行">
             <WorkbenchMessage key={`${turnMotion.key}:task`} kind="task" animate={turnMotion.live}>
               {displayedTask}
             </WorkbenchMessage>
@@ -899,7 +939,13 @@ export function AgentCrmWorkbench({
               )}
               {latestEvent ? <span>{eventLabel(latestEvent)}</span> : null}
             </div>
-            {detail?.final_text && (
+            {detail?.runtime_state?.operatingDashboard?.version === 1 ? (
+              <OperatingDashboard key={detail.id} data={detail.runtime_state.operatingDashboard} summary={detail.final_text} />
+            ) : preview ? (
+              <WorkbenchMessage kind="result" animate={false}>
+                {preview}
+              </WorkbenchMessage>
+            ) : detail?.final_text && (
               <WorkbenchMessage
                 key={`${turnMotion.key}:result`}
                 kind="result"
@@ -907,6 +953,20 @@ export function AgentCrmWorkbench({
               >
                 {detail.final_text}
               </WorkbenchMessage>
+            )}
+            {detail?.final_text && !preview && (
+              <ReplyActions key={detail.id} text={detail.final_text} anchor={shelf}
+                saved={saved.some(item=>item.id===detail.id)}
+                liked={liked.includes(detail.id)} read={seen.includes(detail.id)}
+                onSave={()=>setSaved(list=>list.some(item=>item.id===detail.id)?list.filter(item=>item.id!==detail.id):[{id:detail.id,task:detail.task},...list])}
+                onLike={()=>setLiked(ids=>ids.includes(detail.id)?ids.filter(id=>id!==detail.id):[...ids,detail.id])}
+                onRead={()=>setSeen(ids=>[...ids,detail.id])}/>
+            )}
+            {detail && detail.events.length>1 && (
+             <details key={"events-"+detail.id} className={glass.trace}>
+             <summary><ChevronDown size={15}/>运行时间线 · {detail.events.length} 条记录</summary>
+             <ol>{detail.events.map((event,index)=><li key={event.id}><span>{index+1}</span>{eventLabel(event)}</li>)}</ol>
+             </details>
             )}
             {detail?.scope?.contactId &&
               ["completed", "partial", "failed", "cancelled"].includes(detail.status) && (
@@ -994,7 +1054,7 @@ export function AgentCrmWorkbench({
             </button>
           )}
         </div>
-        <div className="flex items-end gap-2 rounded-xl border border-border bg-surface p-2 shadow-sm focus-within:border-border-strong">
+        <div className={glass.input}>
           <label htmlFor="agent-task" className="sr-only">
             给 Agent 的任务
           </label>
@@ -1016,7 +1076,6 @@ export function AgentCrmWorkbench({
                 if (!cannotStart) void run();
               }
             }}
-            placeholder="例如：找出停滞商机并建议明天的跟进计划…"
             className="max-h-32 min-h-12 min-w-0 flex-1 resize-none overflow-y-auto rounded-md border-0 bg-transparent p-3 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
           />
           {activeRun ? (
@@ -1034,7 +1093,7 @@ export function AgentCrmWorkbench({
               disabled={!modelConfigured || cannotStart || !task.trim() || !selected}
               className="workbench-composer-action shrink-0 rounded-md bg-primary px-3 py-3 text-sm font-medium text-primary-foreground disabled:opacity-50"
             >
-              {busy ? "运行中…" : "运行 Agent"}
+              <ArrowUp size={17}/>{!busy ? "运行 Agent" : detail ? "运行中…" : "提交中…"}
             </button>
           )}
         </div>
@@ -1617,9 +1676,9 @@ export function AgentCrmWorkbench({
                         onClick={() => void openHistory(item.id)}
                         className="w-full rounded-md p-2 text-left hover:bg-muted"
                       >
-                        <span className="block truncate text-xs">{item.task}</span>
+                        <span className="block truncate text-xs">{operatingTaskLabel(item.task)}</span>
                         <span className="text-xs text-muted-foreground">
-                          {item.status} · {new Date(item.created_at).toLocaleString()}
+                          {item.status} · {new Date(item.created_at).toLocaleString("zh-CN")}
                         </span>
                       </button>
                     ))}

@@ -87,19 +87,18 @@ const SET = [
 ];
 
 const STYLES = [
-  { id: "lucide",   label: "Lucide",   stroke: 2,    desc: "Linear · stroke 2px · padrão React/shadcn. Familiar mas saturado em training data." },
-  { id: "phosphor", label: "Phosphor (duotone)", stroke: 1.5, desc: "Duotone · fill+stroke. Mais 'soft-tech', combina com a paleta calma." },
-  { id: "iconoir",  label: "Iconoir",  stroke: 1.5,  desc: "Linear hairline · stroke 1.5px. Elegante, leve. Bom para densidade compacta." },
-  { id: "tabler",   label: "Tabler",   stroke: 1.75, desc: "Linear médio · stroke 1.75px. Mais robusto que Iconoir, mais fino que Lucide." },
+  { id: "lucide",   label: "Lucide",   stroke: 2,    desc: "线性描边" },
+  { id: "phosphor", label: "Phosphor (duotone)", stroke: 1.5, desc: "双色填充与描边" },
+  { id: "iconoir",  label: "Iconoir",  stroke: 1.5,  desc: "细线描边" },
+  { id: "tabler",   label: "Tabler",   stroke: 1.75, desc: "中等线宽" },
 ];
 
 export function SectionIcons() {
   return (
     <div className="ds-section">
-      <h2 className="ds-display">Iconografia</h2>
+      <h2 className="ds-display">图标</h2>
       <p className="ds-lede">
-        Quatro estilos comparados lado a lado nos mesmos 7 ícones. SVGs simulam o estilo (stroke + fill)
-        sem instalar 4 pacotes — a decisão é sobre <em>peso visual</em> e <em>combinação com a paleta</em>.
+        对比四种风格下同一组图标的 <em>视觉重心</em> 和 <em>与配色的协调程度</em>.
       </p>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
@@ -110,7 +109,7 @@ export function SectionIcons() {
                 <div style={{ fontWeight: 600, fontSize: 15 }}>{s.label}</div>
                 <div style={{ fontSize: 12.5, color: "var(--ds-text-muted)", marginTop: 2 }}>{s.desc}</div>
               </div>
-              {s.id === "phosphor" && <span className="ds-badge ds-badge--accent">recomendado</span>}
+              {s.id === "phosphor" && <span className="ds-badge ds-badge--accent">推荐</span>}
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 12 }}>
               {SET.map((ic) => {
@@ -130,18 +129,12 @@ export function SectionIcons() {
       </div>
 
       <div className="ds-card" style={{ marginTop: 24, borderLeft: "3px solid var(--ds-accent)" }}>
-        <h3 style={{ marginTop: 0 }}>Recomendação</h3>
+        <h3 style={{ marginTop: 0 }}>建议</h3>
         <p style={{ fontSize: 13.5, color: "var(--ds-text-muted)", lineHeight: 1.6 }}>
-          <strong style={{ color: "var(--ds-text)" }}>Phosphor (duotone)</strong> como default.
-          Justificativa: (1) o fill discreto cria peso visual sem ruído, casando com o accent dessaturado;
-          (2) o duotone diferencia o sistema de 80%+ dos CRMs que usam Lucide/Heroicons; (3) o pacote oferece
-          variações <span className="ds-mono">regular / bold / fill</span> para compor estados (hover/active)
-          sem trocar de ícone. Uso secundário: <strong style={{ color: "var(--ds-text)" }}>Tabler</strong> para
-          densidade compacta onde o duotone fica pesado.
+          <strong style={{ color: "var(--ds-text)" }}>Phosphor (duotone)</strong> 适合作为默认图标。填充色柔和，能清楚区分图标状态。支持 <span className="ds-mono">常规、加粗和填充</span> 等多种样式，便于切换状态。也可使用 <strong style={{ color: "var(--ds-text)" }}>Tabler</strong> 来适配紧凑布局。
         </p>
         <p style={{ fontSize: 12.5, color: "var(--ds-text-muted)", marginTop: 8 }}>
-          Lucide segue disponível para componentes shadcn já instalados — o objetivo é não ser
-          a identidade icônica do produto.
+          现有组件可以继续使用 Lucide 图标。
         </p>
       </div>
     </div>

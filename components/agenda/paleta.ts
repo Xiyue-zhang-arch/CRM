@@ -12,14 +12,14 @@ import type { TrilhaDeCor } from "./tipos";
  * `title`/`aria-label` de quem só enxerga a bolinha, e para a legenda.
  */
 export const TRILHAS: ReadonlyArray<{ trilha: TrilhaDeCor; nome: string }> = [
-  { trilha: 1, nome: "Telha" },
-  { trilha: 2, nome: "Âmbar" },
-  { trilha: 3, nome: "Oliva" },
-  { trilha: 4, nome: "Turquesa" },
-  { trilha: 5, nome: "Azul" },
-  { trilha: 6, nome: "Índigo" },
-  { trilha: 7, nome: "Violeta" },
-  { trilha: 8, nome: "Framboesa" },
+  { trilha: 1, nome: "砖红色" },
+  { trilha: 2, nome: "琥珀色" },
+  { trilha: 3, nome: "橄榄绿" },
+  { trilha: 4, nome: "青绿色" },
+  { trilha: 5, nome: "蓝色" },
+  { trilha: 6, nome: "靛蓝色" },
+  { trilha: 7, nome: "紫色" },
+  { trilha: 8, nome: "莓红色" },
 ];
 
 /** A variável CSS da trilha — use sempre isto, nunca um hex. */

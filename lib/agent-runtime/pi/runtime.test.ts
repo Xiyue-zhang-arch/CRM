@@ -228,13 +228,15 @@ describe("PiAgentRuntime", () => {
 
   it("runs a basic turn through Pi Agent Core and exposes lifecycle events", async () => {
     const { runtime } = runtimeWithFaux([fauxAssistantMessage("ok")]);
-
+    const previews: string[] = [];
     const result = await runtime.run({
+      onTextPreview: (text) => previews.push(text),
       systemPrompt: "You are a CRM assistant.",
       prompt: "hello",
       model,
     });
 
+    expect(previews.at(-1)).toBe("ok");
     expect(result.finalText).toBe("ok");
     expect(result.events[0]?.type).toBe("agent_start");
     expect(result.events[1]?.type).toBe("turn_start");
@@ -244,6 +246,22 @@ describe("PiAgentRuntime", () => {
     expect(result.events.filter((event) => event.type === "message_update").length).toBeGreaterThan(
       0,
     );
+  });
+
+  it("previews only the result summary and excludes unrelated tool arguments", async () => {
+    const { runtime } = runtimeWithFaux([
+      fauxAssistantMessage([
+        fauxToolCall("lookup", { summary: "private" }),
+        fauxToolCall("submit_workbench_result", { summary: "你好", evidence: "private" }),
+      ], { stopReason: "toolUse" }),
+    ]);
+    const previews: string[] = [];
+    await runtime.run({
+      systemPrompt: "system", prompt: "hello", model, maxTurns: 1,
+      onTextPreview: (text) => previews.push(text),
+    });
+    expect(previews.at(-1)).toBe("你好");
+    expect(previews.join("")).not.toContain("private");
   });
 
   it("proves a direction reached the final model context without logging its text", async () => {

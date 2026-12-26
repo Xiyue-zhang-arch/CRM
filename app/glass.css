@@ -1,0 +1,528 @@
+/* Common glass surfaces. Keep popovers and sticky table rows opaque enough
+   to read, and let tenant branding override the default accent. */
+:root,
+[data-theme="light"] {
+  --color-bg: #f3f6fc;
+  --color-text: #192436;
+  --color-text-muted: #52647c;
+  --color-text-subtle: #5d6d87;
+  --color-border: #dce3ef;
+  --color-border-strong: #a6b7d3;
+  --color-sidebar: #f4f7fd;
+  --color-surface: #fff;
+  --color-surface-elevated: #eef3fb;
+  --color-accent: #295bc5;
+  --color-accent-hover: #1f48ab;
+  --color-accent-fg: #fff;
+  --color-accent-soft: #e6eeff;
+  --glass-pane: #ffffffb8;
+  --glass-raised: #ffffffed;
+  --glass-edge: #ffffffef;
+  --glass-line: #49689b22;
+  --glass-highlight: #fff9;
+  --glass-shadow: 0 12px 36px #2848850c, 0 2px 6px #2d548808, inset 0 1px 0 var(--glass-edge);
+  --glass-canvas:
+    radial-gradient(ellipse 76% 90% at 5% 0%, #dceaff, transparent 90%),
+    radial-gradient(ellipse 68% 82% at 99% 95%, #e8e4fc, transparent 96%),
+    linear-gradient(120deg, #f4f7fd, #fcfcff 55%, #ecf5ff);
+}
+[data-theme="dark"] {
+  --color-bg: #0c1423;
+  --color-text: #eef4ff;
+  --color-text-muted: #b4c4db;
+  --color-text-subtle: #a6b9d3;
+  --color-border: #2b3b54;
+  --color-border-strong: #475f80;
+  --color-sidebar: #111d30;
+  --color-surface: #172337;
+  --color-surface-elevated: #202f46;
+  --color-accent: #9cbdff;
+  --color-accent-hover: #b5ceff;
+  --color-accent-fg: #0c1a35;
+  --color-accent-soft: #233d68;
+  --glass-pane: #172639c9;
+  --glass-raised: #19283ef5;
+  --glass-edge: #ffffff17;
+  --glass-line: #bad4ff27;
+  --glass-highlight: #ffffff24;
+  --glass-shadow: 0 16px 38px #0002, inset 0 1px 0 var(--glass-edge);
+  --glass-canvas:
+    radial-gradient(ellipse at 14% 0%, #193355, transparent 65%),
+    radial-gradient(ellipse at 95% 92%, #28244a, transparent 65%), #0a101c;
+}
+body,
+[data-crm-shell],
+[data-access-shell] {
+  background: var(--glass-canvas);
+  background-attachment: fixed;
+  color: var(--color-text);
+}
+[data-app-sidebar],
+[data-crm-bar],
+[role="dialog"].bg-sidebar {
+  background: var(--glass-pane);
+  backdrop-filter: blur(26px) saturate(140%);
+  border-color: var(--glass-edge);
+  box-shadow:
+    0 3px 20px #26457808,
+    inset -1px 0 var(--glass-line);
+}
+[data-crm-bar] {
+  box-shadow:
+    0 4px 24px #26457808,
+    inset 0 -1px var(--glass-line);
+}
+/* Eight controls can coexist on a phone, including the organization switcher. */
+@media (max-width: 767px) {
+  [data-crm-bar] {
+    padding-inline: 6px;
+  }
+  [data-crm-bar],
+  [data-crm-bar] div {
+    gap: 0;
+  }
+  [data-crm-bar] :is(button, a) {
+    width: min(44px, calc((100vw - 12px) / 8));
+    min-height: 44px;
+    padding-inline: 0;
+    flex-shrink: 0;
+  }
+}
+:is([data-app-sidebar], [role="dialog"].bg-sidebar) nav {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+:is([data-app-sidebar], [role="dialog"].bg-sidebar) :is(a, button) {
+  border-radius: 13px;
+  transition:
+    background-color 0.18s,
+    color 0.18s,
+    box-shadow 0.18s;
+}
+:is([data-app-sidebar], [role="dialog"].bg-sidebar) nav a:hover {
+  background: var(--glass-raised);
+  color: var(--color-accent);
+}
+:is([data-app-sidebar], [role="dialog"].bg-sidebar) [aria-current="page"] {
+  background: linear-gradient(115deg, var(--color-accent-soft), var(--glass-raised));
+  color: var(--color-accent);
+  font-weight: 650;
+  box-shadow:
+    inset 0 0 0 1px var(--glass-edge),
+    0 4px 15px #30569b12;
+}
+[data-crm-bar] :is(input, button).border {
+  border-color: var(--glass-line);
+  background-color: var(--glass-pane);
+  border-radius: 16px;
+}
+:where(main, [role="dialog"]) :where(h1.text-2xl, h1.text-3xl) {
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+}
+[data-crm-shell] main h1:is(.text-2xl, .text-3xl) {
+  font-size: clamp(1.55rem, 2.3vw, 2.15rem);
+  letter-spacing: -0.035em;
+}
+[data-crm-card]:where(.bg-surface, .bg-card),
+:where(main, aside)
+  :is(.bg-card, .bg-surface, .bg-background, .bg-white):where(
+    .rounded-xl,
+    .rounded-lg,
+    .rounded-2xl,
+    .rounded-md
+  ).border:not(
+    input,
+    select,
+    textarea,
+    button,
+    [data-agent-workbench],
+    [role="dialog"],
+    [role="menu"],
+    .sticky,
+    .fixed
+  ) {
+  background-color: var(--glass-pane);
+  border-color: var(--glass-edge);
+  box-shadow: var(--tw-ring-shadow, 0 0 transparent), var(--glass-shadow);
+  border-radius: 19px;
+}
+[data-crm-stage] {
+  border-color: var(--glass-line);
+  background: color-mix(in srgb, var(--glass-pane) 64%, transparent);
+  border-radius: 22px;
+  box-shadow: inset 0 1px var(--glass-edge);
+}
+[data-crm-stage] [role="group"].bg-surface:hover {
+  border-color: var(--color-border-strong);
+  background-color: var(--glass-raised);
+}
+[data-crm-inbox] {
+  background: var(--glass-pane);
+  box-shadow: var(--glass-shadow);
+}
+[data-crm-inbox] :is(.border-b, .border-t).bg-background {
+  background-color: var(--glass-pane);
+  border-color: var(--glass-line);
+}
+[role="tablist"].bg-muted {
+  border-radius: 14px;
+  background: var(--color-surface-elevated);
+  box-shadow: inset 0 1px 3px var(--glass-line);
+  justify-content: safe center;
+}
+[role="tablist"].bg-muted [role="tab"] {
+  border-radius: 10px;
+}
+[role="tablist"].bg-muted [role="tab"][aria-selected="true"] {
+  background: var(--glass-raised);
+  color: var(--color-accent);
+  box-shadow:
+    0 2px 8px var(--glass-line),
+    inset 0 1px var(--glass-edge);
+}
+:is([role="menu"], [role="listbox"], [role="dialog"]).bg-popover.rounded-md {
+  border-radius: 16px;
+}
+:where(main)
+  :is(.rounded-xl, .rounded-lg).border:where(:has(> table), :has(> [data-slot="table-container"])) {
+  background-color: var(--glass-pane);
+  border-color: var(--glass-line);
+  box-shadow: var(--glass-shadow);
+}
+:where(main, [role="dialog"]) table thead {
+  background-color: color-mix(in srgb, var(--color-surface-elevated) 80%, transparent);
+}
+:where(main, [role="dialog"]) table th {
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+:where(main, [role="dialog"]) table tbody tr:where(:not([aria-selected="true"])):hover {
+  background-color: color-mix(in srgb, var(--color-accent-soft) 60%, transparent);
+}
+:where(
+  [role="dialog"],
+  [role="alertdialog"],
+  [role="menu"],
+  [role="listbox"],
+  [data-radix-popper-content-wrapper] > div
+):is(.bg-card, .bg-background, .bg-surface, .bg-popover) {
+  background-color: var(--glass-raised);
+  border-color: var(--glass-edge);
+  box-shadow:
+    0 24px 72px #0c23472e,
+    inset 0 1px var(--glass-edge);
+  backdrop-filter: blur(24px) saturate(132%);
+}
+:where([role="dialog"], [role="alertdialog"]):where(.rounded-lg, .rounded-xl) {
+  border-radius: 22px;
+}
+:where([role="menuitem"], [role="option"])[data-highlighted] {
+  border-radius: 10px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+[data-crm-input]:where(.border):not([aria-invalid="true"]),
+:where(input, textarea, select, [role="combobox"]).border:where(
+    :not(
+      [type="checkbox"],
+      [type="radio"],
+      [type="range"],
+      [type="color"],
+      [aria-invalid="true"],
+      .rounded-full,
+      .border-destructive
+    )
+  ) {
+  background-color: var(--glass-pane);
+  border-color: var(--glass-line);
+  border-radius: 13px;
+  box-shadow:
+    inset 0 1px 3px #23426d06,
+    0 1px 1px var(--glass-highlight);
+  transition:
+    border-color 0.18s,
+    box-shadow 0.18s,
+    background-color 0.18s;
+}
+:where(input, textarea, select, [role="combobox"]).border:focus-visible:not([aria-invalid="true"]) {
+  background-color: var(--glass-raised);
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 17%, transparent);
+  outline: 0;
+}
+:where(input, textarea)[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+:where(select) option {
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+:where(button, [role="button"], a)[class*="rounded-"]:not(
+    .rounded-none,
+    .rounded-full,
+    [role="switch"],
+    [role="checkbox"],
+    [role="radio"],
+    [role="tab"]
+  ) {
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+  transition-duration: 0.18s;
+}
+[data-crm-button]:not([data-crm-button="link"], .rounded-full, .rounded-none),
+:where(button, a).rounded-md:where(.border, .bg-primary, .bg-accent, .bg-secondary) {
+  border-radius: 14px;
+}
+:is([data-crm-button="primary"], [data-crm-button="default"], button, a):is(
+    .bg-accent,
+    .bg-primary
+  ):not(.bg-transparent, [aria-current]) {
+  background-image: linear-gradient(
+    115deg,
+    var(--color-accent),
+    color-mix(in srgb, var(--color-accent) 74%, #7665f0)
+  );
+  color: var(--color-accent-fg);
+  box-shadow:
+    0 5px 15px color-mix(in srgb, var(--color-accent) 17%, transparent),
+    inset 0 1px 1px var(--glass-highlight);
+}
+:is([data-crm-button="outline"], [data-crm-button="secondary"], button.border.rounded-md):where(
+  :not(
+    [aria-pressed="true"],
+    .bg-destructive,
+    .bg-error,
+    .bg-primary,
+    .bg-accent,
+    .border-destructive
+  )
+) {
+  background-color: var(--glass-pane);
+  border-color: var(--glass-line);
+  box-shadow: inset 0 1px 0 var(--glass-edge);
+}
+:where([data-crm-button], button.border.rounded-md):not(:disabled, [data-crm-button="link"]):hover {
+  filter: brightness(1.045);
+  box-shadow: 0 5px 16px #24489518;
+}
+:where([data-crm-button], button.border.rounded-md):not(:disabled):active {
+  transform: scale(0.98);
+}
+:where(button, a, [role="button"]):focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-crm-button],
+  .login-methods button {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+/* Hub pages and standalone sections use the same surface as application cards. */
+[data-crm-shell]
+  main
+  :where(div, section, article, fieldset, ul, form).border:where(
+    .rounded-lg,
+    .rounded-xl,
+    .rounded-md
+  ):not(
+    [class*="bg-"],
+    .border-dashed,
+    .border-dotted,
+    :is([class*="border-"]:not(.border-border)),
+    [role="alert"],
+    .sticky,
+    .fixed,
+    [data-agent-workbench]
+  ) {
+  background: var(--glass-pane);
+  border-color: var(--glass-line);
+  border-radius: 17px;
+  box-shadow: var(--glass-shadow);
+}
+[data-crm-hub] {
+  padding: clamp(0px, 1vw, 20px);
+  max-width: 1440px;
+  margin-inline: auto;
+}
+[data-crm-hub] header p {
+  margin-top: 8px;
+  font-size: 15px;
+}
+[data-crm-hub] h2 {
+  letter-spacing: 0.035em;
+  font-weight: 600;
+  font-size: 13px;
+}
+[data-crm-hub] a [data-crm-card] {
+  padding: 20px;
+  gap: 14px;
+  transition:
+    transform 0.2s,
+    background-color 0.2s,
+    box-shadow 0.2s;
+}
+[data-crm-hub] a [data-crm-card] > svg {
+  height: 40px;
+  width: 40px;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  box-shadow: inset 0 1px var(--glass-edge);
+}
+[data-crm-hub] a h3 {
+  font-size: 16px;
+  line-height: 1.4;
+}
+[data-crm-hub] a p {
+  font-size: 13px;
+  line-height: 1.6;
+}
+[data-crm-hub] a:is(:focus-visible, :hover) [data-crm-card] {
+  background-color: var(--glass-raised);
+  box-shadow: 0 12px 30px #365ea51a;
+}
+[data-app-sidebar] nav a {
+  min-height: 36px;
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  [data-crm-hub] a:hover [data-crm-card] {
+    transform: translateY(-3px);
+  }
+}
+@media (max-width: 640px) {
+  [data-crm-shell] main.p-6 {
+    padding: 14px;
+  }
+  [data-crm-shell] main.p-6 > :is(div, section).p-6 {
+    padding: 6px;
+  }
+  [data-crm-hub] a [data-crm-card] {
+    padding: 16px;
+  }
+}
+/* Shared authentication pages, including recovery and MFA. */
+[data-access-shell] {
+  align-items: stretch;
+}
+[data-access-card] {
+  max-width: 28rem;
+  padding: clamp(24px, 3vw, 40px);
+  background: var(--glass-pane);
+  backdrop-filter: blur(36px) saturate(145%);
+  border: 1px solid var(--glass-edge);
+  border-radius: 32px;
+  box-shadow:
+    var(--glass-shadow),
+    0 32px 92px #22479011;
+}
+[data-access-card] h1 {
+  font-size: clamp(28px, 3vw, 36px);
+  font-weight: 680;
+  letter-spacing: -0.035em;
+}
+[data-access-card] [data-crm-input] {
+  height: 46px;
+}
+[data-access-card] button[type="submit"] {
+  min-height: 46px;
+  border-radius: 16px;
+  font-size: 15px;
+  font-weight: 600;
+}
+[data-access-card] a {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+[data-access-card] a:hover {
+  text-decoration: underline;
+}
+.login-methods {
+  display: flex;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--color-surface-elevated);
+  box-shadow: inset 0 1px 3px var(--glass-line);
+}
+.login-methods button {
+  flex: 1;
+  min-height: 37px;
+  font-size: 0.86rem;
+  border-radius: 12px;
+  font-weight: 550;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition:
+    background-color 0.22s,
+    box-shadow 0.22s;
+}
+.login-methods [aria-pressed="true"] {
+  background: var(--glass-raised);
+  box-shadow:
+    0 3px 9px #1d386419,
+    inset 0 1px 1px var(--glass-edge);
+  color: var(--color-accent);
+}
+[data-access-shell] > aside {
+  background: transparent;
+  border: none;
+  justify-content: space-between;
+  gap: 24px;
+  padding-left: 4%;
+}
+[data-access-shell] > aside h2 {
+  font-size: clamp(34px, 3.35vw, 61px);
+  line-height: 1.23;
+  margin-top: clamp(24px, 5vh, 80px);
+  letter-spacing: -0.045em;
+}
+.access-sculpture {
+  position: relative;
+  width: min(26vw, 38vh, 365px);
+  aspect-ratio: 1;
+  align-self: center;
+  filter: drop-shadow(0 24px 36px #3451b43b);
+  margin: 0 auto;
+}
+.access-sculpture i {
+  position: absolute;
+  inset: 9%;
+  border-radius: 26%;
+  transform: translateY(22%) scaleY(0.58) rotate(45deg);
+  background: linear-gradient(125deg, #a4d2ff, #356de3 55%, #6751db);
+  box-shadow:
+    inset 6px 6px 20px #fff9,
+    inset -9px -9px 16px #22358977,
+    6px 6px 0 #264ac1;
+}
+.access-sculpture i:nth-child(2) {
+  transform: scaleY(0.58) rotate(45deg);
+  background: linear-gradient(135deg, #f5fcffdb, #669bff80, #a599ffbd);
+  border: 2px solid #fff9;
+  backdrop-filter: blur(9px);
+  box-shadow:
+    inset 2px 3px 9px #fffe,
+    5px 5px 0 #88a7ee,
+    16px 16px 25px #2643ab59;
+}
+.access-sculpture i:last-child {
+  transform: translateY(-22%) scaleY(0.58) rotate(45deg);
+  background: linear-gradient(135deg, #ffffffde, #d7e9ff55, #ffffff92);
+  border: 2px solid #fff9;
+  backdrop-filter: blur(12px);
+  box-shadow:
+    inset 1px 3px 13px #fff,
+    6px 6px 0 #bdd5fa,
+    14px 14px 28px #2a55ac55;
+}
+@media (max-width: 520px) {
+  [data-access-shell] > main {
+    padding: 16px 12px;
+  }
+  [data-access-card] {
+    padding: 24px 18px;
+    border-radius: 24px;
+  }
+}

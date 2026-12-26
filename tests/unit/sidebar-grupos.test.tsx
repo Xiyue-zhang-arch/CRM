@@ -27,9 +27,8 @@ vi.mock("@/hooks/auth/AuthProvider", () => ({
 // These are layout/permission tests with Portuguese labels, not locale tests.
 // Keep their output stable when the product's configured default language changes.
 vi.mock("@/hooks/i18n/useT", () => ({ useT: () => (text: string) => text }));
-vi.mock("next/navigation", () => ({
-  usePathname: () => "/app/inbox",
-}));
+const pathname = vi.hoisted(() => vi.fn(() => "/app/inbox"));
+vi.mock("next/navigation", () => ({ usePathname: pathname }));
 vi.mock("@/components/connections/ConnectionHealthDot", () => ({
   ConnectionHealthDot: () => null,
 }));
@@ -50,6 +49,12 @@ function comoPapel(role: ActiveOrg["role"]) {
 afterEach(cleanup);
 
 describe("Sidebar agrupado", () => {
+  it("keeps the funnels link active on a board", () => {
+    comoPapel("admin");
+    pathname.mockReturnValueOnce("/app/pipelines/p-1");
+    render(<Sidebar collapsed={false} />);
+    expect(screen.getByRole("link", {name:"Funis"})).toHaveAttribute("aria-current","page");
+  });
   it("renderiza os títulos de grupo na ordem de uso", () => {
     comoPapel("admin");
     render(<Sidebar collapsed={false} />);

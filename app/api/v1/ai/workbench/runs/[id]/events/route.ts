@@ -27,6 +27,7 @@ export async function GET(req: NextRequest, ctx: RouteCtx): Promise<Response> {
     start(controller) {
       const encoder = new TextEncoder();
       let sequence = after;
+      let preview = "";
       let closed = false;
       const close = () => {
         if (closed || cancelled) return;
@@ -50,9 +51,13 @@ export async function GET(req: NextRequest, ctx: RouteCtx): Promise<Response> {
             emit(`id: ${event.sequence}\nevent: ${event.event_type}\ndata: ${JSON.stringify(event)}\n\n`);
           }
           if (cancelled) return;
-          const { data: current } = await admin.from("ai_workbench_runs").select("status").eq("organization_id", authz.org.orgId).eq("id", id).maybeSingle();
+          const { data: current } = await admin.from("ai_workbench_runs").select("status, preview:runtime_state->>textPreview").eq("organization_id", authz.org.orgId).eq("id", id).maybeSingle();
+          if (current?.status === "running" && typeof current.preview === "string" && current.preview !== preview) {
+            preview = current.preview;
+            emit(`event: text_preview\ndata: ${JSON.stringify({ event_type: "text_preview", text: preview })}\n\n`);
+          }
           if (current && ["awaiting_confirmation", "completed", "partial", "failed", "cancelled"].includes(current.status) && (data?.length ?? 0) === 0) { close(); return; }
-          if ((data?.length ?? 0) === 0) await new Promise((resolve) => setTimeout(resolve, 700));
+          if ((data?.length ?? 0) === 0) await new Promise((resolve) => setTimeout(resolve, current?.status === "running" ? 120 : 700));
         }
         if (!cancelled) emit(": heartbeat\n\n");
         close();

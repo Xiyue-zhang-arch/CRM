@@ -51,7 +51,7 @@ export function SkillsClient({ initialState }: Props) {
     setPendingName(name);
     install.mutate(name, {
       onSuccess: () => {
-        toast.success(`Skill "${name}" ${t("instalada — já vale para os agentes desta organização.")}`);
+        toast.success(`技能“${t(name)}” ${t("instalada — já vale para os agentes desta organização.")}`);
         setPendingName(null);
       },
       onError: (err) => {
@@ -65,7 +65,7 @@ export function SkillsClient({ initialState }: Props) {
     setPendingName(name);
     uninstall.mutate(name, {
       onSuccess: () => {
-        toast.success(`Skill "${name}" ${t("desinstalada.")}`);
+        toast.success(`技能“${t(name)}” ${t("desinstalada.")}`);
         setPendingName(null);
       },
       onError: (err) => {
@@ -81,7 +81,7 @@ export function SkillsClient({ initialState }: Props) {
     if (!file) return;
     importSkill.mutate(file, {
       onSuccess: (res) => {
-        toast.success(`Skill "${res.data.name}" ${t("enviada e instalada com sucesso.")}`);
+        toast.success(`技能“${t(res.data.name)}” ${t("enviada e instalada com sucesso.")}`);
       },
       onError: showApiError,
     });
@@ -135,7 +135,7 @@ export function SkillsClient({ initialState }: Props) {
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     <PuzzlePiece className="text-accent" aria-hidden />
-                    <span className="font-medium">{skill.name}</span>
+                    <span className="font-medium">{t(skill.name)}</span>
                     <Badge variant={skill.source === "catalog" ? "info" : "neutral"} className="text-[10px]">
                       {skill.source === "catalog" ? t("do catálogo") : t("manual")}
                     </Badge>
@@ -143,7 +143,7 @@ export function SkillsClient({ initialState }: Props) {
                       {t("atualizada em")} {formatDate(skill.updated_at, tagDoIdioma)}
                     </span>
                   </div>
-                  {skill.description && <p className="text-text-muted">{skill.description}</p>}
+                  {skill.description && <p className="text-text-muted">{t(skill.description)}</p>}
                   {canManage && (
                     <div className="flex sm:justify-end">
                       <Button
@@ -194,9 +194,9 @@ export function SkillsClient({ initialState }: Props) {
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     <PuzzlePiece aria-hidden />
-                    <span className="font-medium">{skill.name}</span>
+                    <span className="font-medium">{t(skill.name)}</span>
                   </div>
-                  {skill.description && <p className="text-text-muted">{skill.description}</p>}
+                  {skill.description && <p className="text-text-muted">{t(skill.description)}</p>}
                   {canManage && (
                     <div className="flex sm:justify-end">
                       <Button

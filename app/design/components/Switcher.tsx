@@ -11,39 +11,39 @@ export function Switcher() {
       <select
         className="ds-pill-select"
         value={v.palette}
-        aria-label="Paleta"
+        aria-label="配色"
         onChange={(e) => v.setPalette(e.target.value as PaletteId)}
       >
         {Object.values(PALETTES).map((p) => (
-          <option key={p.id} value={p.id}>Paleta · {p.name}</option>
+          <option key={p.id} value={p.id}>配色 · {p.name}</option>
         ))}
       </select>
       <select
         className="ds-pill-select"
         value={v.typo}
-        aria-label="Tipografia"
+        aria-label="字体"
         onChange={(e) => v.setTypo(e.target.value as TypoId)}
       >
         {Object.entries(TYPOS).map(([id, t]) => (
-          <option key={id} value={id}>Tipo · {t.name}</option>
+          <option key={id} value={id}>字体 · {t.name}</option>
         ))}
       </select>
       <select
         className="ds-pill-select"
         value={v.density}
-        aria-label="Densidade"
+        aria-label="密度"
         onChange={(e) => v.setDensity(e.target.value as DensityId)}
       >
         {Object.entries(DENSITIES).map(([id, d]) => (
-          <option key={id} value={id}>Densidade · {d.label}</option>
+          <option key={id} value={id}>密度 · {d.label}</option>
         ))}
       </select>
       <button
         type="button"
         className="ds-icon-btn"
-        aria-label="Alternar tema"
+        aria-label="切换主题"
         onClick={() => v.setTheme(v.theme === "light" ? "dark" : "light")}
-        title={v.theme === "light" ? "Trocar para escuro" : "Trocar para claro"}
+        title={v.theme === "light" ? "切换到深色" : "切换到浅色"}
       >
         {v.theme === "light" ? (
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" /></svg>

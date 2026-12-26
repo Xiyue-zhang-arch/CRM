@@ -69,3 +69,8 @@ describe("lerPlanilhaDeLeads — mensagens de erro passam por t()", () => {
     expect(resultado.erros[0]!.motivo).toBe('valor não reconhecido ("abc") — escreva assim: 1.200,00');
   });
 });
+
+it("按中文表头读取商机并保留金额精度", () => {
+  const result = lerPlanilhaDeLeads("商机名称,联系人,电话,邮箱,金额,来源,标签,备注\n年度服务,梁晓,,liang@example.invalid,1200.50,官网,续约,跟进");
+  expect(result).toMatchObject({ leads: [{ title: "年度服务", nome_do_contato: "梁晓", value_cents: 120050 }], erros: [], colunasIgnoradas: [] });
+});

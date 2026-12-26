@@ -91,6 +91,7 @@ export function AppShell({
   return (
     <div
       ref={shellRef}
+        data-crm-shell=""
       data-chat-first={chatFirst || undefined}
       className={
         chatFirst
@@ -141,7 +142,7 @@ export function AppShell({
         )}
         {demoMode ? (
           <div className="shrink-0 border-b border-accent/30 bg-accent-soft px-6 py-2 text-center text-xs text-foreground">
-            演示模式 · 当前使用演示账号和示例数据，所有修改仅用于本地体验
+            当前工作区的修改仅在本地生效
           </div>
         ) : null}
         {/*

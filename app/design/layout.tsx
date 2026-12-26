@@ -4,8 +4,8 @@ import { VariantProvider } from "./lib/variant-context";
 import "./showcase.css";
 
 export const metadata: Metadata = {
-  title: "Design Showcase — Pi Native CRM",
-  description: "Painel navegável de design system. Soft-tech / calmo.",
+  title: "界面设计预览",
+  description: "浏览界面组件、配色和布局。",
   robots: { index: false, follow: false },
 };
 

@@ -59,10 +59,7 @@ export function TiraDeTons({ tons, legenda }: Props) {
     <div className="space-y-3">
       <div
         role="img"
-        aria-label={
-          `Escala de ${tons.length} tons gerada a partir da sua cor, do mais claro ao mais ` +
-          `escuro. Os tons em uso estão descritos na lista abaixo.`
-        }
+        aria-label={`根据所选颜色生成 ${tons.length} 级色阶，由浅至深。下方列表显示当前使用的颜色。`}
         className="flex overflow-hidden rounded-md border border-border"
       >
         {tons.map((hex, i) => (

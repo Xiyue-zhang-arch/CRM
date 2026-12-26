@@ -148,7 +148,7 @@ export function ImportarLeads({ funis }: { funis: FunilDaLista[] }) {
                 attachment` — é download, não navegação de página. */}
             <a
               href="/api/v1/leads/import"
-              download="modelo-leads.csv"
+              download="商机导入模板.csv"
               className="block text-xs text-muted-foreground underline"
               data-testid="modelo-de-leads"
             >

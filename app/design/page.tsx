@@ -18,14 +18,14 @@ type SectionId =
   | "componentes" | "padroes" | "motion" | "icones";
 
 const NAV: Array<{ id: SectionId; label: string }> = [
-  { id: "tokens",      label: "Tokens" },
-  { id: "paletas",     label: "Paletas" },
-  { id: "tipografia",  label: "Tipografia" },
-  { id: "densidade",   label: "Densidade" },
-  { id: "componentes", label: "Componentes" },
-  { id: "padroes",     label: "Padrões" },
-  { id: "motion",      label: "Motion" },
-  { id: "icones",      label: "Iconografia" },
+  { id: "tokens",      label: "样式变量" },
+  { id: "paletas",     label: "配色" },
+  { id: "tipografia",  label: "字体" },
+  { id: "densidade",   label: "密度" },
+  { id: "componentes", label: "组件" },
+  { id: "padroes",     label: "组合布局" },
+  { id: "motion",      label: "动效" },
+  { id: "icones",      label: "图标" },
 ];
 
 export default function DesignShowcasePage() {
@@ -49,9 +49,9 @@ export default function DesignShowcasePage() {
     <div className="ds-shell">
       <aside className="ds-sidebar">
         <h1>Pi Native CRM</h1>
-        <div className="ds-sub">design system · v0.1</div>
+        <div className="ds-sub">设计系统 · v0.1</div>
 
-        <div className="ds-nav-section">Foundation</div>
+        <div className="ds-nav-section">基础样式</div>
         {NAV.slice(0, 4).map((n) => (
           <button
             key={n.id}
@@ -63,7 +63,7 @@ export default function DesignShowcasePage() {
           </button>
         ))}
 
-        <div className="ds-nav-section">Componentes</div>
+        <div className="ds-nav-section">组件</div>
         {NAV.slice(4, 6).map((n) => (
           <button
             key={n.id}
@@ -75,7 +75,7 @@ export default function DesignShowcasePage() {
           </button>
         ))}
 
-        <div className="ds-nav-section">Sensação</div>
+        <div className="ds-nav-section">视觉体验</div>
         {NAV.slice(6).map((n) => (
           <button
             key={n.id}
@@ -88,30 +88,29 @@ export default function DesignShowcasePage() {
         ))}
 
         <div style={{ marginTop: 32, padding: 12, border: "1px solid var(--ds-border)", borderRadius: 8, fontSize: 11, color: "var(--ds-text-muted)", lineHeight: 1.55 }}>
-          <div style={{ color: "var(--ds-accent)", fontFamily: "var(--ds-font-mono)", marginBottom: 6 }}>SELECIONADO</div>
-          <div>Paleta · <span style={{ color: "var(--ds-text)" }}>{PALETTES[v.palette].name}</span></div>
-          <div>Tipo · <span style={{ color: "var(--ds-text)" }}>{TYPOS[v.typo].name}</span></div>
-          <div>Densidade · <span style={{ color: "var(--ds-text)" }}>{DENSITIES[v.density].label}</span></div>
-          <div>Tema · <span style={{ color: "var(--ds-text)" }}>{v.theme}</span></div>
+          <div style={{ color: "var(--ds-accent)", fontFamily: "var(--ds-font-mono)", marginBottom: 6 }}>已选</div>
+          <div>配色 · <span style={{ color: "var(--ds-text)" }}>{PALETTES[v.palette].name}</span></div>
+          <div>字体 · <span style={{ color: "var(--ds-text)" }}>{TYPOS[v.typo].name}</span></div>
+          <div>密度 · <span style={{ color: "var(--ds-text)" }}>{DENSITIES[v.density].label}</span></div>
+          <div>主题 · <span style={{ color: "var(--ds-text)" }}>{v.theme}</span></div>
         </div>
       </aside>
 
       <main className="ds-canvas">
         <div className="ds-topbar">
           <div className="ds-topbar-title">
-            Showcase de Design System
-            <small>navegue pela sidebar · troque variantes acima</small>
+            设计系统预览
+            <small>通过侧栏浏览，使用右上角切换样式</small>
           </div>
           <Switcher />
         </div>
 
         <div className="ds-scroll">
           <div className="ds-banner">
-            <h1>Showcase de Design System — Pi Native CRM</h1>
+            <h1>设计系统预览</h1>
             <p>
-              Use a sidebar pra navegar pelas seções. Use o switcher (canto superior direito) pra trocar
-              <strong> paleta · tipografia · densidade · tema</strong> em runtime — escolhas persistem em localStorage.
-              Quando bater o ponto certo, me diga: <em>paleta X + tipo Y + densidade Z</em>.
+              从侧边栏选择组件，在右上角切换
+              <strong> 配色、字体、密度</strong> 。浏览器会保存你的选项。当前组合为 <em>配色、字体和密度</em>.
             </p>
           </div>
           {content}

@@ -187,6 +187,7 @@ export interface AgentTurnInput {
   steering?: {
     poll(): Promise<RuntimeSteeringMessage[]>;
   };
+  onTextPreview?: (text: string) => void;
   onEvent?: (event: AgentRuntimeEvent) => void | Promise<void>;
 }
 

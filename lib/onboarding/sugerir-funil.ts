@@ -43,12 +43,12 @@ export interface ContextoDoNegocio {
  */
 const PISTAS: Record<string, RegExp> = {
   clinica:
-    /\b(cl[ií]nic|consult[óo]ri|dentist|odonto|m[ée]dic|terapeut|psic[óo]log|fisioterap|est[ée]tic|sal[ãa]o|barbear|petshop|veterin[áa]ri|nutricion)/i,
-  imobiliaria: /\b(imobili[áa]ri|corret|im[óo]ve|apartament|alugu[ée]|loteament|terren)/i,
+    /诊所|门诊|口腔|医院|理发|美容|美发|宠物医疗|\b(cl[ií]nic|consult[óo]ri|dentist|odonto|m[ée]dic|terapeut|psic[óo]log|fisioterap|est[ée]tic|sal[ãa]o|barbear|petshop|veterin[áa]ri|nutricion)/i,
+  imobiliaria: /房产|房地产|租房|房屋|楼盘|置业|\b(imobili[áa]ri|corret|im[óo]ve|apartament|alugu[ée]|loteament|terren)/i,
   servicos:
-    /\b(ag[êe]nci|consultori|advocac|advogad|contabil|arquitet|engenhar|reform|obra|marcenar|servi[çc]o|manuten[çc]|instala[çc])/i,
-  curso: /\b(curso|mentori|infoprodut|aula|treinament|workshop|escola|ensino|coach)/i,
-  loja: /\b(loja|e-?commerce|revend|distribuidor|atacad|varej|vend[oa] produt|boutique|moda)/i,
+    /咨询服务|装修|工程|设计公司|律师|代理|软件开发|企业服务|\b(ag[êe]nci|consultori|advocac|advogad|contabil|arquitet|engenhar|reform|obra|marcenar|servi[çc]o|manuten[çc]|instala[çc])/i,
+  curso: /培训|课程|教育|学校|辅导|教学|\b(curso|mentori|infoprodut|aula|treinament|workshop|escola|ensino|coach)/i,
+  loja: /商店|电商|零售|批发|网店|门店|商城|\b(loja|e-?commerce|revend|distribuidor|atacad|varej|vend[oa] produt|boutique|moda)/i,
 };
 
 /**
@@ -78,33 +78,18 @@ export function pedidoDeSugestao(
   ctx: ContextoDoNegocio,
   exemplo: PacoteDeFunil,
 ): { system: string; prompt: string } {
-  const passos = [
-    '"new" — acabou de chamar, ninguém respondeu ainda',
-    '"contacted" — já foi respondido',
-    '"qualifying" — está entendendo o que a pessoa precisa',
-    '"qualified" — já sabe o que oferecer',
-    '"negotiating" — está fechando preço, horário ou condições',
-    '"won" — fechou (exatamente UMA coluna)',
-    '"lost" — não fechou (exatamente UMA coluna)',
-    "null — coluna que só uma pessoa move, sem equivalente no atendimento",
-  ].join("\n- ");
-
   return {
     system:
-      "Você monta o quadro de clientes de um negócio brasileiro que atende por WhatsApp. " +
-      "Escreva do jeito que o DONO fala, não como um manual de vendas: nada de " +
-      '"prospecção", "MQL", "nutrição" ou "fundo de funil". ' +
-      "Cada coluna é um momento concreto do atendimento dele. " +
-      "Responda APENAS com o JSON, sem comentário e sem crases.",
+      "请用简体中文为通过 WhatsApp 接待客户的企业设计销售漏斗。采用企业日常用语，避免 MQL 等营销术语。" +
+      "只返回 JSON，不加代码块和解释。保留示例中的字段名和 passo 枚举值。",
     prompt: [
-      `Negócio: ${ctx.nome}`,
-      `O que faz: ${ctx.oQueFaz}`,
-      "",
-      "Monte de 5 a 7 colunas, na ordem em que o cliente passa por elas.",
-      'Cada coluna tem "nome" (o que aparece no topo) e "passo", que diz quando o atendente move o cliente para lá:',
-      `- ${passos}`,
-      "",
-      `Exemplo do formato (é de outro negócio — não copie os nomes, adapte ao "${ctx.nome}"):`,
+      `企业名称：${ctx.nome}`,
+      `业务内容：${ctx.oQueFaz}`,
+      "按客户的实际办理顺序设计 5 至 7 个阶段。漏斗及阶段的 nome 均用简体中文。",
+      "每个阶段的 passo 只能是下列值之一，每种非空值最多使用一次。",
+      "new 新咨询，contacted 已回复，qualifying 了解需求，qualified 确认需求，negotiating 协商价格或时间。",
+      "won 成交和 lost 未成交必须各有一个。仅人工移动的阶段使用 null。",
+      "以下示例仅用于说明格式，请根据企业实际业务拟定名称，不要照搬。",
       JSON.stringify({ nome: exemplo.proposta.nome, etapas: exemplo.proposta.etapas }, null, 2),
     ].join("\n"),
   };

@@ -54,9 +54,9 @@ export default async function PublicLayout({ children }: { children: React.React
 
   return (
     <IdiomaProvider locale={locale}>
-      <div className="grid min-h-[100dvh] bg-background lg:grid-cols-[minmax(24rem,0.92fr)_1.08fr]">
+      <div data-access-shell="" className="grid min-h-[100dvh] bg-background lg:grid-cols-[minmax(24rem,0.92fr)_1.08fr]">
         <main className="flex min-h-[100dvh] items-center justify-center px-5 py-10 sm:px-8">
-          <div className="w-full max-w-sm space-y-6">
+          <div data-access-card="" className="w-full max-w-sm space-y-6">
             {marca.logoUrl ? (
               <div className="flex justify-center">
                 {/*
@@ -110,6 +110,7 @@ export default async function PublicLayout({ children }: { children: React.React
               在同一个工作空间里查看客户、跟进与执行结果。把重复操作交给 Agent，把关键决策留给团队。
             </p>
           </div>
+          <div aria-hidden="true" className="access-sculpture"><i/><i/><i/></div>
           <div className="relative z-10 flex items-center justify-between border-t border-border pt-5 text-xs text-text-muted">
             <span>{marca.nome}</span>
             <span>客户 · 运营 · 智能协作</span>

@@ -59,7 +59,7 @@ export function montarEscada(spec: EscadaSpec): FlowGraph {
   const FIM_RESPONDEU = "fim-respondeu";
   const FIM_ESGOTOU = "fim-esgotou";
 
-  nodes.push({ id: INICIO, type: "trigger", label: "Início", position: { x: x(), y: 0 }, config: {} });
+  nodes.push({ id: INICIO, type: "trigger", label: "开始", position: { x: x(), y: 0 }, config: {} });
 
   spec.toques.forEach((toque, i) => {
     const n = i + 1;
@@ -100,7 +100,7 @@ export function montarEscada(spec: EscadaSpec): FlowGraph {
     nodes.push({
       id: resposta,
       type: "match_reply",
-      label: "Espera a resposta",
+      label: "等待回复",
       position: { x: x(), y: 0 },
       config: {
         branches: [{ id: "topou", label: spec.sim.rotulo, op: "contains", pattern: spec.sim.padrao }],
@@ -128,21 +128,21 @@ export function montarEscada(spec: EscadaSpec): FlowGraph {
     {
       id: FIM_MARCOU,
       type: "end",
-      label: "Fim: quis marcar",
+      label: "结束 · 有预约意向",
       position: { x: xFim, y: -200 },
       config: { outcome: "converted" },
     },
     {
       id: FIM_RESPONDEU,
       type: "end",
-      label: "Fim: respondeu",
+      label: "结束 · 已回复",
       position: { x: xFim, y: 0 },
       config: { outcome: "custom", note: spec.notaDeResposta },
     },
     {
       id: FIM_ESGOTOU,
       type: "end",
-      label: "Fim: sem resposta",
+      label: "结束 · 未回复",
       position: { x: xFim, y: 200 },
       config: { outcome: "exhausted" },
     },
@@ -176,8 +176,8 @@ const HORA_MS = 3_600_000;
 export function rotuloDaEspera(ms: number): string {
   if (ms >= DIA_MS) {
     const dias = Math.round(ms / DIA_MS);
-    return dias === 1 ? "Espera 1 dia" : `Espera ${dias} dias`;
+    return `等待 ${dias} 天`;
   }
   const horas = Math.max(1, Math.round(ms / HORA_MS));
-  return horas === 1 ? "Espera 1 hora" : `Espera ${horas} horas`;
+  return `等待 ${horas} 小时`;
 }

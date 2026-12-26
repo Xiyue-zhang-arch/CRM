@@ -398,6 +398,7 @@ export function InboxLayout({ initialSelectedId = null }: InboxLayoutProps = {})
        * teste e quem depura, não o atendente. Pôr um aviso permanente na cara de
        * quem atende seria ruído; esconder o sinal do todo é o que custou o dia.
        */
+      data-crm-inbox=""
       data-realtime-status={listQ.realtimeStatus}
       data-refetch-divergencias={listQ.seguranca?.divergencias ?? 0}
     >

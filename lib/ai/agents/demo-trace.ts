@@ -7,7 +7,7 @@ import type { RuntimeMessage } from "@/lib/agent-runtime";
 export function publicDemoText(text: string): string {
   return text.replace(/sk-[A-Za-z0-9_-]{8,}/g, "[密钥已移除]")
     .replace(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi, "[邮箱已移除]")
-    .replace(/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}/gi, "[演示对象 ID]")
+    .replace(/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}/gi, "[对象 ID]")
     .replace(/\+?\d[\d -]{9,}\d/g, "[电话已移除]");
 }
 
@@ -43,7 +43,7 @@ export function publicDemoTools(messages: RuntimeMessage[]) {
     } catch { /* No raw or malformed tool body is published. */ }
     const args = calls.get(message.toolCallId)?.arguments ?? {};
     const input = Object.fromEntries(Object.entries(args).flatMap<[string, string | number]>(([key, value]) => {
-      if (["contact_id", "conversation_id", "lead_id", "pipeline_id"].includes(key)) return [[key, "[演示对象 ID]"]];
+      if (["contact_id", "conversation_id", "lead_id", "pipeline_id"].includes(key)) return [[key, "[对象 ID]"]];
       if (key === "query") return [[key, value === "林晓梅" ? value : "[已脱敏搜索词]"]];
       if (["limit", "offset"].includes(key) && typeof value === "number") return [[key, value]];
       return [];

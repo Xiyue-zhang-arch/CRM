@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTransition, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { signInWithPassword } from "@/app/actions/auth/signInWithPassword";
 
-export function LoginForm({ next }: { next?: string }) {
+export function LoginForm({ next, phoneEnabled }: { next?: string; phoneEnabled?: boolean }) {
   const t = useT();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -20,13 +20,18 @@ export function LoginForm({ next }: { next?: string }) {
 
   const {
     register,
+    control,
+    setValue,
+    clearErrors,
     handleSubmit,
     formState: { errors },
   } = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { email: "", password: "" },
+    defaultValues: { method: "email", email: "", password: "" },
   });
 
+  const method = useWatch({ control, name: "method" }) ?? "email";
+  const methods = { email: "邮箱", username: "用户名", phone: "手机号" } as const;
   const onSubmit = (values: LoginInput) => {
     setServerError(null);
     startTransition(async () => {
@@ -46,7 +51,7 @@ export function LoginForm({ next }: { next?: string }) {
         return;
       }
       if (res.error === "invalid_credentials") {
-        setServerError(t("Email ou senha incorretos."));
+        setServerError("账号或密码不正确，请检查登录方式和绑定信息。");
       } else if (res.error === "rate_limited") {
         setServerError(t("Muitas tentativas. Aguarde alguns minutos."));
       } else if (res.error === "validation_error") {
@@ -59,16 +64,54 @@ export function LoginForm({ next }: { next?: string }) {
 
   return (
     <form method="post" onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+      <div className="login-methods" role="group" aria-label="登录方式">
+        {(Object.keys(methods) as (keyof typeof methods)[]).map((key) => (
+          <button
+            type="button"
+            key={key}
+            disabled={isPending}
+            aria-pressed={method === key}
+            onClick={() => {
+              if (key === method) return;
+              setValue("method", key);
+              setValue("email", "");
+              clearErrors("email");
+              setServerError(null);
+            }}
+          >
+            {methods[key]}
+          </button>
+        ))}
+      </div>
       <div className="space-y-1.5">
-        <Label htmlFor="email">{t("Email")}</Label>
+        <Label htmlFor="email">{methods[method]}</Label>
         <Input
           id="email"
-          type="email"
-          autoComplete="email"
+          type={method === "email" ? "email" : method === "phone" ? "tel" : "text"}
+          autoComplete={method === "phone" ? "tel" : method === "email" ? "email" : "username"}
+          placeholder={
+            method === "phone"
+              ? "手机号或 +国家区号 手机号"
+              : method === "username"
+                ? "邮箱 @ 前的部分"
+                : "name@example.com"
+          }
+          autoCapitalize="none"
+          spellCheck={false}
+          aria-describedby={method === "email" ? undefined : "login-hint"}
           autoFocus
           aria-invalid={errors.email ? true : undefined}
           {...register("email")}
         />
+        {method !== "email" && (
+          <p id="login-hint" className="text-xs text-muted-foreground">
+            {method === "username"
+              ? "用户名取自已验证邮箱的 @ 前部分。重名时请用完整邮箱。"
+              : phoneEnabled === false
+                ? "当前站点尚未启用手机认证，请使用邮箱或用户名登录。"
+                : "使用已绑定并验证的手机号和账号密码。中国大陆号码可省略 +86。"}
+          </p>
+        )}
         {errors.email && (
           <p className="text-xs text-destructive">{t(errors.email.message ?? "")}</p>
         )}
@@ -94,7 +137,11 @@ export function LoginForm({ next }: { next?: string }) {
           {serverError}
         </div>
       )}
-      <Button type="submit" className="w-full" disabled={isPending}>
+      <Button
+        type="submit"
+        className="w-full"
+        disabled={isPending || (method === "phone" && phoneEnabled === false)}
+      >
         {isPending ? t("Entrando...") : t("Entrar")}
       </Button>
     </form>

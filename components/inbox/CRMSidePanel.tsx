@@ -245,7 +245,7 @@ function formatMoney(cents: number | null, currency: string | null): string {
   if (cents == null) return "—";
   const cur = currency ?? "BRL";
   try {
-    return new Intl.NumberFormat("pt-BR", { style: "currency", currency: cur }).format(
+    return new Intl.NumberFormat("zh-CN", { style: "currency", currency: cur }).format(
       cents / 100,
     );
   } catch {

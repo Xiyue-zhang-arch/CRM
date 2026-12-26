@@ -265,7 +265,7 @@ function CandidateCard({
             ? "人工提议"
             : `模型置信度 ${Math.round(Number(row.model_confidence) * 100)}%（非事实保证）`}
         </span>
-        <time dateTime={row.created_at}>{new Date(row.created_at).toLocaleString()}</time>
+        <time dateTime={row.created_at}>{new Date(row.created_at).toLocaleString("zh-CN")}</time>
       </div>
       {edit ? (
         <label className="block space-y-1 text-sm">
@@ -285,7 +285,7 @@ function CandidateCard({
         <blockquote key={e.id} className="space-y-1 border-l-2 pl-3 text-sm">
           <p className="whitespace-pre-wrap">“{e.excerpt}”</p>
           <time className="text-xs text-muted-foreground" dateTime={e.observed_at}>
-            {new Date(e.observed_at).toLocaleString()}
+            {new Date(e.observed_at).toLocaleString("zh-CN")}
           </time>
           {e.conversation_id && (
             <Link className="ml-2 underline" href={`/app/inbox?id=${e.conversation_id}`}>

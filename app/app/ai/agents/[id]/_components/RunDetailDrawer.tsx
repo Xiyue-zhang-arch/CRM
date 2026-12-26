@@ -75,12 +75,12 @@ export function RunDetailDrawer({ run, open, onOpenChange }: Props) {
         {run ? (
           <div className="flex flex-col gap-4 text-sm">
             <dl className="grid grid-cols-2 gap-2 text-xs">
-              <Cell label={t("Iniciado")}>{new Date(run.started_at).toLocaleString()}</Cell>
+              <Cell label={t("Iniciado")}>{new Date(run.started_at).toLocaleString("zh-CN")}</Cell>
               <Cell label={t("Concluído")}>
-                {run.completed_at ? new Date(run.completed_at).toLocaleString() : "—"}
+                {run.completed_at ? new Date(run.completed_at).toLocaleString("zh-CN") : "—"}
               </Cell>
               <Cell label={t("Tokens (in/out)")}>
-                {(run.tokens_in ?? 0).toLocaleString()} / {(run.tokens_out ?? 0).toLocaleString()}
+                {(run.tokens_in ?? 0).toLocaleString("zh-CN")} / {(run.tokens_out ?? 0).toLocaleString("zh-CN")}
               </Cell>
               <Cell label={t("Custo")}>{fmtCost(run.cost_cents)}</Cell>
               <Cell label={t("Latência")}>{fmtLatency(run.latency_ms)}</Cell>

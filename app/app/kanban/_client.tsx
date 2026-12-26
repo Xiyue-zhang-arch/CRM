@@ -311,7 +311,6 @@ export function FunisClient({
                     <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
                       {funil.name}
                     </span>
-                    <span className="shrink-0 text-xs text-muted-foreground">/{funil.slug}</span>
                     <div className="flex shrink-0 flex-wrap gap-1">
                       <Button
                         variant="ghost"
@@ -569,7 +568,6 @@ export function FunisClient({
                   )}
                 </div>
 
-                <span className="shrink-0 text-xs text-muted-foreground">/{funil.slug}</span>
 
                 {podeGerenciar && !renomeandoAqui && (
                   <div className="flex shrink-0 flex-wrap gap-1">

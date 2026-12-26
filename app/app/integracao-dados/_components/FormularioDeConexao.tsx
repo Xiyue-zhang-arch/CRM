@@ -219,11 +219,7 @@ export function FormularioDeConexao({ open, onOpenChange, conexao }: Props) {
                 id="ext-host"
                 value={host}
                 onChange={(e) => setHost(e.target.value)}
-                // `meusistema.com` e não `db.exemplo.com`: a catraca de host de
-                // terceiro (tests/unit/branding.test.ts) tem a categoria AMOSTRA
-                // fechada, e este domínio já está declarado lá — é a MESMA amostra
-                // do campo de webhook. Ensinar o formato não precisa de host novo.
-                placeholder="meusistema.com"
+                placeholder="crm.example.com"
               />
               {erros.host && <p className="text-xs text-destructive">{erros.host}</p>}
             </div>
@@ -245,7 +241,7 @@ export function FormularioDeConexao({ open, onOpenChange, conexao }: Props) {
               id="ext-database"
               value={database}
               onChange={(e) => setDatabase(e.target.value)}
-              placeholder="outro_crm"
+              placeholder="other_crm"
             />
             {erros.database_name && (
               <p className="text-xs text-destructive">{erros.database_name}</p>

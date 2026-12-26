@@ -178,7 +178,7 @@ export function DossieDoFollowup({ id, canWrite }: Props) {
         <p className="text-sm text-warning-fg">
           {t("Não consegui carregar este follow-up. Recarregue a página; se persistir, ele pode ter sido removido.")}
         </p>
-        <Link href="/app/ai/followups" className="mt-3 inline-block text-sm underline">
+        <Link href="/app/ai/followups?aba=fila" className="mt-3 inline-block text-sm underline">
           {t("Voltar para a fila")}
         </Link>
       </div>
@@ -202,7 +202,7 @@ export function DossieDoFollowup({ id, canWrite }: Props) {
     <div className="flex h-full flex-col gap-6 p-6">
       <header className="flex flex-col gap-3">
         <Link
-          href="/app/ai/followups"
+          href="/app/ai/followups?aba=fila"
           className="inline-flex w-fit items-center gap-1 text-sm text-text-muted hover:text-text"
         >
           <CaretLeft size={14} aria-hidden /> {t("Fila de follow-ups")}

@@ -23,7 +23,7 @@ import { describe, expect, it } from "vitest";
  * apareça no seletor idioma que realmente muda a tela.
  */
 import { traduzir } from "@/lib/i18n/dicionario";
-import { IDIOMAS, IDIOMA_PADRAO, normalizarIdioma, parseAcceptLanguage } from "@/lib/i18n/idiomas";
+import { IDIOMAS, IDIOMA_PADRAO, idiomaDaInterface, normalizarIdioma, parseAcceptLanguage } from "@/lib/i18n/idiomas";
 import { NAV_DESTINATIONS, NAV_GROUPS } from "@/lib/navigation/registry";
 import { DICIONARIO } from "@/lib/i18n/dicionario";
 import { useT } from "@/lib/i18n/IdiomaProvider";
@@ -70,6 +70,8 @@ describe("normalizar o idioma que veio do perfil", () => {
   it("aceita os que sabemos servir", () => {
     expect(normalizarIdioma("es")).toBe("es");
     expect(normalizarIdioma("pt-BR")).toBe("pt-BR");
+    expect(idiomaDaInterface("pt-BR")).toBe("zh-CN");
+    expect(idiomaDaInterface(null)).toBe("zh-CN");
   });
 
   it("fecha no padrão para o que não conhece", () => {
@@ -192,7 +194,7 @@ describe("os elos que somem sem barulho", () => {
       expect(fonte, `${arquivo} voltou a listar idioma à mão`).not.toMatch(
         /<SelectItem\s+value="(pt-BR|es|en-US|zh-CN)"/,
       );
-      expect(fonte, `${arquivo} deixou de ler a lista do registro`).toMatch(/IDIOMAS_VISIVEIS\.map/);
+      expect(fonte, `${arquivo} deixou de ler a lista do registro`).toMatch(/IDIOMAS_DA_INTERFACE\.map/);
     }
   });
 

@@ -199,7 +199,7 @@ export function SignupForm({ convite }: { convite?: ConviteDoSignup }) {
       </div>
       )}
       <div className="space-y-1.5">
-        <Label htmlFor="email">Email</Label>
+        <Label htmlFor="email">邮箱</Label>
         <Input
           id="email"
           type="email"
@@ -210,6 +210,7 @@ export function SignupForm({ convite }: { convite?: ConviteDoSignup }) {
           aria-invalid={errors.email ? true : undefined}
           {...register("email")}
         />
+        <p className="text-xs text-muted-foreground">邮箱验证后，可用唯一的邮箱前缀作为用户名登录。手机号可在个人设置中绑定。</p>
         {errors.email && (
           <p className="text-xs text-destructive">{t(errors.email.message ?? "")}</p>
         )}

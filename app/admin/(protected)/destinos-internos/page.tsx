@@ -6,7 +6,7 @@ import { traduzir } from "@/lib/i18n/dicionario";
 
 import { FormularioDeDestinosInternos } from "./_form";
 
-export const metadata = { title: "Destinos internos" };
+export const metadata = { title: "内部目标" };
 export const dynamic = "force-dynamic";
 
 /**

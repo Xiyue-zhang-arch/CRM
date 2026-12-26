@@ -174,7 +174,7 @@ export function FormularioDeSmtp({
             data-testid="smtp-username"
             value={form.username}
             onChange={(e) => set("username", e.target.value)}
-            placeholder="nao-responda@seudominio.com"
+            placeholder="no-reply@example.com"
           />
         </div>
 
@@ -203,7 +203,7 @@ export function FormularioDeSmtp({
             type="email"
             value={form.from_email}
             onChange={(e) => set("from_email", e.target.value)}
-            placeholder="nao-responda@seudominio.com"
+            placeholder="no-reply@example.com"
           />
         </div>
 

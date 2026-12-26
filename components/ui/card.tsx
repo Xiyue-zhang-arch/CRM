@@ -7,6 +7,7 @@ const Card = React.forwardRef<
   React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => (
   <div
+    data-crm-card=""
     ref={ref}
     className={cn(
       "rounded-lg border border-border bg-surface text-text shadow-xs",

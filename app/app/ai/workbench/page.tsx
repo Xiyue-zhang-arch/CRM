@@ -2,8 +2,9 @@ import { redirect } from "next/navigation";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { roleAtLeast } from "@/lib/auth/types";
 import { ensureBuiltinAgents } from "@/lib/ai/agents/ensure-builtins";
-import { BUILTIN_AGENTS } from "@/lib/ai/agents/builtins";
+import { BUILTIN_AGENTS, OPERATING_SCENARIOS } from "@/lib/ai/agents/builtins";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { WorkbenchTheme } from "./_components/WorkbenchActions";
 import { AgentCrmWorkbench } from "./_components/AgentCrmWorkbench";
 
 export const dynamic = "force-dynamic";
@@ -63,13 +64,14 @@ export default async function AgentCrmWorkbenchPage({
           role="status"
           className="mb-2 max-h-24 shrink-0 overflow-auto rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm"
         >
-          先连接组织的真实模型，内置 Agent 可先查看但暂时不能运行。系统不会使用模拟模型。
+          请先为当前组织配置模型，再运行智能体。
         </div>
       )}
       {error ? (
         <p role="alert">加载内置 Agent 失败，请刷新重试。</p>
       ) : (
         <AgentCrmWorkbench
+          themeControl={<WorkbenchTheme />}
           readOnly={user.support?.access_mode === "support_readonly"}
           initialLead={
             initialLead
@@ -85,7 +87,9 @@ export default async function AgentCrmWorkbenchPage({
             const definition = BUILTIN_AGENTS.find((item) => item.key === agent.builtin_key);
             return {
               ...agent,
-              scenarios: definition?.scenarios ?? [],
+              scenarios: definition?.key === "crm_supervisor"
+                ? [...OPERATING_SCENARIOS, ...definition.scenarios]
+                : definition?.scenarios ?? [],
               builtinKey: agent.builtin_key ?? "",
               knowledgePolicy: definition?.knowledgePolicy,
               evalProfile: definition?.evalProfile,

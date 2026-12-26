@@ -3,20 +3,20 @@ import { ensureBuiltinAgents } from "@/lib/ai/agents/ensure-builtins";
 import { ensureStoppedDemoChannelSession } from "@/lib/channels/demo-session";
 import { DEMO_EMAIL, DEMO_ORG_SLUG, DEMO_PASSWORD } from "./config";
 
-const DEMO_ORG_NAME = "演示工作区";
+const DEMO_ORG_NAME = "业务工作区";
 
 type Row = { id: string };
 
 async function ensureUser(admin: ReturnType<typeof createAdminClient>): Promise<string> {
   const { data: listed, error: listError } = await admin.auth.admin.listUsers({ perPage: 200 });
-  if (listError) throw new Error(`无法读取演示账号：${listError.message}`);
+  if (listError) throw new Error(`无法读取工作区账号：${listError.message}`);
   const existing = listed.users.find((user) => user.email?.toLowerCase() === DEMO_EMAIL.toLowerCase());
   if (existing) {
     const { error } = await admin.auth.admin.updateUserById(existing.id, {
       password: DEMO_PASSWORD,
-      user_metadata: { ...existing.user_metadata, full_name: "演示账号", locale: "zh-CN", demo: true },
+      user_metadata: { ...existing.user_metadata, full_name: "业务账号", locale: "zh-CN", demo: true },
     });
-    if (error) throw new Error(`无法更新演示账号：${error.message}`);
+    if (error) throw new Error(`无法更新业务账号：${error.message}`);
     return existing.id;
   }
 
@@ -24,9 +24,9 @@ async function ensureUser(admin: ReturnType<typeof createAdminClient>): Promise<
     email: DEMO_EMAIL,
     password: DEMO_PASSWORD,
     email_confirm: true,
-    user_metadata: { full_name: "演示账号", locale: "zh-CN", demo: true },
+    user_metadata: { full_name: "业务账号", locale: "zh-CN", demo: true },
   });
-  if (error || !data.user) throw new Error(`无法创建演示账号：${error?.message ?? "未知错误"}`);
+  if (error || !data.user) throw new Error(`无法创建业务账号：${error?.message ?? "未知错误"}`);
   return data.user.id;
 }
 
@@ -39,7 +39,7 @@ async function ensureOrganization(
     .select("id")
     .eq("slug", DEMO_ORG_SLUG)
     .maybeSingle();
-  if (findError) throw new Error(`无法读取演示工作区：${findError.message}`);
+  if (findError) throw new Error(`无法读取业务工作区：${findError.message}`);
 
   let orgId = (existing as Row | null)?.id;
   if (!orgId) {
@@ -56,14 +56,14 @@ async function ensureOrganization(
       } as never)
       .select("id")
       .single();
-    if (error || !data) throw new Error(`无法创建演示工作区：${error?.message ?? "未知错误"}`);
+    if (error || !data) throw new Error(`无法创建业务工作区：${error?.message ?? "未知错误"}`);
     orgId = (data as Row).id;
   } else {
     const { error } = await admin
       .from("organizations")
       .update({ display_name: DEMO_ORG_NAME, locale: "zh-CN", timezone: "Asia/Shanghai", onboarded_at: new Date().toISOString() } as never)
       .eq("id", orgId);
-    if (error) throw new Error(`无法更新演示工作区：${error.message}`);
+    if (error) throw new Error(`无法更新业务工作区：${error.message}`);
   }
 
   const { data: membership } = await admin
@@ -84,7 +84,7 @@ async function ensureOrganization(
       role: "admin",
       accepted_at: new Date().toISOString(),
     } as never);
-    if (error) throw new Error(`无法绑定演示账号：${error.message}`);
+    if (error) throw new Error(`无法绑定业务账号：${error.message}`);
   }
   return orgId;
 }
@@ -100,7 +100,7 @@ async function ensureBoard(
     .eq("organization_id", orgId)
     .eq("slug", "demo-sales")
     .maybeSingle();
-  if (pipelineReadError) throw new Error(`无法读取演示漏斗：${pipelineReadError.message}`);
+  if (pipelineReadError) throw new Error(`无法读取漏斗：${pipelineReadError.message}`);
 
   let pipelineId = (foundPipeline as Row | null)?.id;
   if (!pipelineId) {
@@ -110,14 +110,14 @@ async function ensureBoard(
       .eq("organization_id", orgId)
       .eq("is_default", true)
       .maybeSingle();
-    if (defaultPipelineError) throw new Error(`无法读取演示默认漏斗：${defaultPipelineError.message}`);
+    if (defaultPipelineError) throw new Error(`无法读取默认漏斗：${defaultPipelineError.message}`);
     pipelineId = (defaultPipeline as Row | null)?.id;
   }
 
   const pipelinePayload = {
-    name: "演示销售漏斗",
+    name: "客户销售",
     slug: "demo-sales",
-    description: "用于体验 CRM 工作流的示例数据。",
+    description: "管理客户咨询、需求确认、报价与签约。",
     is_default: true,
     vocabulary: { lead: "客户", lead_plural: "客户", deal: "商机", deal_plural: "商机", won: "已成交", lost: "已流失", stage: "阶段", stage_plural: "阶段" },
     settings: { fields: [], canonical_tags: ["重点"], lost_reasons: [], identity_resolution: { fields_in_priority_order: ["phone_e164", "email"] } },
@@ -129,11 +129,11 @@ async function ensureBoard(
       .insert({ organization_id: orgId, ...pipelinePayload } as never)
       .select("id")
       .single();
-    if (error || !data) throw new Error(`无法创建演示漏斗：${error?.message ?? "未知错误"}`);
+    if (error || !data) throw new Error(`无法创建漏斗：${error?.message ?? "未知错误"}`);
     pipelineId = (data as Row).id;
   } else {
     const { error } = await admin.from("crm_pipelines").update(pipelinePayload as never).eq("id", pipelineId);
-    if (error) throw new Error(`无法更新演示漏斗：${error.message}`);
+    if (error) throw new Error(`无法更新漏斗：${error.message}`);
   }
 
   const stages = [
@@ -165,7 +165,7 @@ async function ensureBoard(
         .from("crm_stages")
         .update({ name, slug, position, is_won: slug === "won", is_lost: false } as never)
         .eq("id", found.id);
-      if (error) throw new Error(`无法更新演示阶段：${error.message}`);
+      if (error) throw new Error(`无法更新阶段：${error.message}`);
       stageIds[slug] = found.id;
       continue;
     }
@@ -174,7 +174,7 @@ async function ensureBoard(
       .insert({ organization_id: orgId, pipeline_id: pipelineId, name, slug, position, is_won: slug === "won", is_lost: false } as never)
       .select("id")
       .single();
-    if (error || !data) throw new Error(`无法创建演示阶段：${error?.message ?? "未知错误"}`);
+    if (error || !data) throw new Error(`无法创建阶段：${error?.message ?? "未知错误"}`);
     stageIds[slug] = (data as Row).id;
   }
 
@@ -202,7 +202,7 @@ async function ensureBoard(
       .insert({ organization_id: orgId, name, display_name: name, email, phone_number: phone, source: "demo", created_by_user_id: userId } as never)
       .select("id")
       .single();
-    if (error || !data) throw new Error(`无法创建演示客户：${error?.message ?? "未知错误"}`);
+    if (error || !data) throw new Error(`无法创建${error?.message ?? "未知错误"}`);
     contactIds.push((data as Row).id);
   }
 
@@ -227,7 +227,7 @@ async function ensureBoard(
       stage_id: stageIds[stage],
       contact_id: contactIds[contactIndex],
       title,
-      description: "演示商机：可自由编辑、移动和测试自动化。",
+      description: "跟进客户需求并记录下一次沟通安排。",
       status: stage === "won" ? "won" : "open",
       value_cents: valueCents,
       currency: "CNY",
@@ -240,7 +240,7 @@ async function ensureBoard(
       await admin.from("crm_leads").update(payload as never).eq("id", (found as Row).id);
     } else {
       const { error } = await admin.from("crm_leads").insert({ ...payload, organization_id: orgId } as never);
-      if (error) throw new Error(`无法创建演示商机：${error.message}`);
+      if (error) throw new Error(`无法创建商机：${error.message}`);
     }
   }
 
@@ -259,7 +259,7 @@ async function ensureBoard(
     .select("id, title")
     .eq("organization_id", orgId)
     .eq("pipeline_id", pipelineId);
-  if (demoLeadRowsError) throw new Error(`无法读取演示商机：${demoLeadRowsError.message}`);
+  if (demoLeadRowsError) throw new Error(`无法读取商机：${demoLeadRowsError.message}`);
   const demoLeadIds = new Map((demoLeadRows ?? []).map((lead) => [lead.title, lead.id]));
   for (const task of demoTasks) {
     const { data: found, error: findTaskError } = await admin
@@ -268,11 +268,11 @@ async function ensureBoard(
       .eq("organization_id", orgId)
       .eq("title", task.title)
       .maybeSingle();
-    if (findTaskError) throw new Error(`无法读取演示任务：${findTaskError.message}`);
+    if (findTaskError) throw new Error(`无法读取任务：${findTaskError.message}`);
     const payload = {
       organization_id: orgId,
       title: task.title,
-      description: "演示任务：可在任务列表中修改、完成或取消。",
+      description: "完成跟进后，请记录沟通结果。",
       due_date: task.due.toISOString(),
       priority: task.priority,
       status: task.status,
@@ -284,11 +284,11 @@ async function ensureBoard(
     if (found) {
       const { error } = await admin.from("crm_tasks").update(payload as never)
         .eq("organization_id", orgId).eq("id", (found as Row).id);
-      if (error) throw new Error(`无法更新演示任务：${error.message}`);
+      if (error) throw new Error(`无法更新任务：${error.message}`);
     } else {
       const { error } = await admin.from("crm_tasks")
         .insert({ ...payload, organization_id: orgId } as never);
-      if (error) throw new Error(`无法创建演示任务：${error.message}`);
+      if (error) throw new Error(`无法创建任务：${error.message}`);
     }
   }
 
@@ -305,7 +305,7 @@ async function ensureBoard(
     .eq("contact_id", contactIds[0])
     .eq("channel_session_id", channelSessionId)
     .maybeSingle();
-  if (conversationReadError) throw new Error(`无法读取演示会话：${conversationReadError.message}`);
+  if (conversationReadError) throw new Error(`无法读取会话：${conversationReadError.message}`);
   if (!existingConversation) {
     const now = new Date().toISOString();
     const { error } = await admin.from("conversations").insert({
@@ -318,15 +318,15 @@ async function ensureBoard(
       assigned_at: now,
       last_inbound_at: now,
       last_message_at: now,
-      last_message_preview: "演示客户：我想和真人客服沟通，请不要让机器人继续回复。",
+      last_message_preview: "我想和真人客服沟通，请不要让机器人继续回复。",
       unread_count_for_assignee: 1,
       metadata: { demo: true, no_external_channel: true },
     } as never);
-    if (error) throw new Error(`无法创建演示会话：${error.message}`);
+    if (error) throw new Error(`无法创建会话：${error.message}`);
   }
 }
 
-/** 幂等地准备本地演示账号、工作区和 CRM 数据。 */
+/** 幂等地准备本地业务账号、工作区和 CRM 数据。 */
 export async function ensureDemoData(): Promise<{ userId: string; orgId: string }> {
   const admin = createAdminClient();
   const userId = await ensureUser(admin);

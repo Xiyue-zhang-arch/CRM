@@ -3881,6 +3881,8 @@ export const DICIONARIO: Traducoes = {
     es: "Arma la regla en tres pasos: cuando algo sucede, opcionalmente revisa una condición, y entonces dispara una o más acciones.",
   },
   "Nome da automação": { es: "Nombre de la automatización" },
+  "Nome do fluxo": { es: "Nombre del flujo" },
+  "Nome do tipo de agendamento": { es: "Nombre del tipo de cita" },
   "Boas-vindas a contato novo": { es: "Bienvenida a contacto nuevo" },
   QUANDO: { es: "CUANDO" },
   "Escolha o gatilho": { es: "Elige el disparador" },

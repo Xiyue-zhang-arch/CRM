@@ -35,7 +35,7 @@ import { useT } from "@/hooks/i18n/useT";
  */
 
 // DÓLAR: `outcome.cost_cents` vem de `llm_calls`, que `pricing.ts` grava em centavo de USD.
-const usd = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "USD" });
+const usd = new Intl.NumberFormat("zh-CN", { style: "currency", currency: "USD" });
 
 /**
  * O bloco se chama "o que MUDOU", mas o payload traz um período só — não há
@@ -88,11 +88,12 @@ const SIGNIFICA_AJUDA =
  * dos outros números do bloco, só que produzido pelo formatador. Exportada por
  * ser o único jeito de alcançar o ramo `< 0,1`: a org de prova não o produz.
  */
-export function taxaDeAjuda(rate: number, t: (texto: string) => string = (texto) => texto): string {
+export function taxaDeAjuda(rate: number, t: (texto: string) => string = (texto) => texto, locale = "zh-CN"): string {
   if (rate <= 0) return "0";
   const porCem = rate * 100;
   if (porCem < 0.1) return t("menos de 0,1 a cada 100");
-  return `${porCem.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} ${t("a cada 100")}`;
+  const value = porCem.toLocaleString(locale, { maximumFractionDigits: 1 });
+  return locale === "zh-CN" ? `每 100 条消息转人工 ${value} 次` : `${value} ${t("a cada 100")}`;
 }
 
 /**
@@ -124,7 +125,7 @@ export function descricaoResultado(
 }
 
 function num(n: number): string {
-  return n.toLocaleString("pt-BR");
+  return n.toLocaleString("zh-CN");
 }
 
 function diaCurto(s: string, idioma: string): string {
@@ -402,6 +403,7 @@ export function EvolutionClient({ defaultRange }: { defaultRange: { from: string
 }
 
 function Conteudo({ payload }: { payload: NonNullable<ReturnType<typeof useEvolution>["data"]> }) {
+  const tagDoIdioma = useTagDeIdioma();
   const t = useT();
   const { learned, activity, outcome, gaps } = payload;
 
@@ -578,7 +580,7 @@ function Conteudo({ payload }: { payload: NonNullable<ReturnType<typeof useEvolu
           />
           <StatCard
             rotulo={t("Casos que precisaram de uma pessoa")}
-            valor={taxaDeAjuda(outcome.handoff_rate, t)}
+            valor={taxaDeAjuda(outcome.handoff_rate, t, tagDoIdioma)}
             significa={t(SIGNIFICA_AJUDA)}
           />
           <StatCard

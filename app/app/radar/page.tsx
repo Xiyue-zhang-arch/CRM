@@ -6,7 +6,7 @@ import { traduzir } from "@/lib/i18n/dicionario";
 import { RiskRadarList } from "./_components/RiskRadarList";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Radar" };
+export const metadata: Metadata = { title: "风险雷达" };
 
 export default async function RadarPage() {
   const user = await requireAuth();

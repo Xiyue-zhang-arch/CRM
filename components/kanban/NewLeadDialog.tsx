@@ -268,7 +268,7 @@ export function NewLeadDialog({
             <Label htmlFor="tagsRaw">{t("Tags (separadas por vírgula)")}</Label>
             <Input
               id="tagsRaw"
-              placeholder="vip, recompra"
+              placeholder="重点客户, 复购"
               {...form.register("tagsRaw")}
             />
           </div>

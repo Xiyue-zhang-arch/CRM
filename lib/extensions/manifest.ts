@@ -465,7 +465,11 @@ function incompatible(reason: CompatibilityReason): CompatibilityResult {
 }
 
 export function localize(text: LocalizedText, locale: string): { text: string; fallback: boolean } {
-  if (locale.toLowerCase().split("-")[0] === "es" && text.es !== undefined) {
+  const language = locale.toLowerCase().split("-")[0];
+  if (language === "zh" && text["zh-CN"] !== undefined) {
+    return { text: text["zh-CN"], fallback: false };
+  }
+  if (language === "es" && text.es !== undefined) {
     return { text: text.es, fallback: false };
   }
   return { text: text["pt-BR"], fallback: locale.toLowerCase() !== "pt-br" };

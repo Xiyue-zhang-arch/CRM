@@ -21,9 +21,9 @@ import { cn } from "@/lib/utils";
 import { useTheme } from "@/lib/theme";
 
 const VISOES: Array<{ id: VisaoDaAgenda; rotulo: string }> = [
-  { id: "dia", rotulo: "Dia" },
-  { id: "semana", rotulo: "Semana" },
-  { id: "mes", rotulo: "Mês" },
+  { id: "dia", rotulo: "日" },
+  { id: "semana", rotulo: "周" },
+  { id: "mes", rotulo: "月" },
 ];
 
 function Secao({
@@ -63,10 +63,9 @@ export function VitrineDaAgenda() {
     <div className="mx-auto max-w-6xl space-y-10 p-6">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight">Kit visual da Agenda</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">日程组件预览</h1>
           <p className="text-sm text-muted-foreground">
-            Componentes puros, alimentados por dados de mentira. Sem banco, sem rota — o desenho
-            decidido antes de haver o que exibir.
+            预览日历、时段和预约组件的不同状态。
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
@@ -78,15 +77,15 @@ export function VitrineDaAgenda() {
             data-testid="alternar-tema"
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
           >
-            Tema: {theme === "dark" ? "escuro" : "claro"}
+            主题 {theme === "dark" ? "深色" : "浅色"}
           </Button>
         </div>
       </header>
 
       <Secao
         id="paleta"
-        titulo="As oito trilhas de cor"
-        descricao="Oito matizes espalhados e nomeáveis, derivados por cálculo: cada par passa em contraste (mínimo 3:1) e nenhum encosta no verde da marca. O par mais próximo fica a 0,119 no claro e 0,116 no escuro — a paleta de referência para daltonismo faz 0,156 com sete cores. Cor nunca vem sozinha: a inicial acompanha sempre."
+        titulo="八种日程颜色"
+        descricao="用八种颜色区分不同客服，同时显示姓名首字，方便辨认。"
       >
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {TRILHAS.map(({ trilha, nome }) => (
@@ -103,7 +102,7 @@ export function VitrineDaAgenda() {
               />
               <div className="min-w-0">
                 <p className="truncate text-xs font-semibold">{nome}</p>
-                <p className="font-mono text-[10px] text-text-subtle">trilha {trilha}</p>
+                <p className="font-mono text-[10px] text-text-subtle">进度 {trilha}</p>
               </div>
             </div>
           ))}
@@ -112,21 +111,21 @@ export function VitrineDaAgenda() {
 
       <Secao
         id="grade"
-        titulo="A grade"
-        descricao="Dia, semana e mês. A régua do agora, os blocos com a faixa na cor de quem atende, e a ocupação vinda do Google — hachurada, esmaecida e sem ações."
+        titulo="日历视图"
+        descricao="支持按日、周和月查看。带斜纹的时段来自 Google 日历，仅供查看。"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-1">
-              <Button variant="ghost" size="icon" aria-label="Período anterior">
+              <Button variant="ghost" size="icon" aria-label="上一周期">
                 <CaretLeft size={16} weight="bold" aria-hidden />
               </Button>
-              <Button variant="ghost" size="icon" aria-label="Próximo período">
+              <Button variant="ghost" size="icon" aria-label="下一周期">
                 <CaretRight size={16} weight="bold" aria-hidden />
               </Button>
             </div>
             <span data-testid="periodo" className="text-sm font-semibold first-letter:uppercase">
-              {format(ANCORA, "MMMM 'de' yyyy", { locale: localeDaData })}
+              {format(ANCORA, "yyyy年M月", { locale: localeDaData })}
             </span>
           </div>
 
@@ -162,7 +161,7 @@ export function VitrineDaAgenda() {
             </div>
             <Button size="sm">
               <CalendarPlus size={16} weight="bold" aria-hidden />
-              <span>Novo agendamento</span>
+              <span>新建预约</span>
             </Button>
           </div>
         </div>
@@ -179,36 +178,36 @@ export function VitrineDaAgenda() {
 
       <Secao
         id="marcacao"
-        titulo="O painel de marcar"
-        descricao="Três tempos: escolher o dia, escolher o horário, confirmar. A coluna de horários não está lá no começo — ela entra pela direita quando o dia é escolhido, e o painel cresce junto."
+        titulo="预约面板"
+        descricao="选择日期后显示可用时段。选择时间并确认即可预约。"
       >
         <PainelDeMarcacao
           ancora={ANCORA}
           agora={ANCORA}
           responsavel={PESSOAS[0]!}
           horariosPorDia={HORARIOS_POR_DIA}
-          quemSeraAtendido={{ nome: "Marina Alves", aceitaMensagem: true }}
+          quemSeraAtendido={{ nome: "夏琳", aceitaMensagem: true }}
         />
       </Secao>
 
       <Secao
         id="sem-lembrete"
-        titulo="Quando a pessoa pediu para não receber mensagens"
-        descricao="Marcar continua permitido — opt-out é vontade sobre o canal, não sobre o atendimento. O que muda é o lembrete, e a tela diz isso ANTES de confirmar: o produto não mandar é uma decisão, o produto não avisar que não ia mandar é um bug."
+        titulo="客户已退订消息"
+        descricao="客户仍可预约，系统会在确认前提示不发送提醒。"
       >
         <PainelDeMarcacao
           ancora={ANCORA}
           agora={ANCORA}
           responsavel={PESSOAS[2]!}
           horariosPorDia={HORARIOS_POR_DIA}
-          quemSeraAtendido={{ nome: "Pedro Lima", aceitaMensagem: false }}
+          quemSeraAtendido={{ nome: "方远", aceitaMensagem: false }}
         />
       </Secao>
 
       <Secao
         id="historico"
-        titulo="O histórico"
-        descricao="Lista, não grade: a grade responde “como está meu dia”, a lista responde “o que aconteceu com esta pessoa”. Quatro divisões na ordem em que quem atende precisa delas, e ações só onde fazem sentido — remarcar o que já passou seria oferta falsa."
+        titulo="预约记录"
+        descricao="按时间查看客户的预约记录和可用操作。"
       >
         <HistoricoDaAgenda
           agendamentos={AGENDAMENTOS}
@@ -220,8 +219,8 @@ export function VitrineDaAgenda() {
 
       <Secao
         id="nao-configurado"
-        titulo="Quando ninguém publicou horário — e o que a rota conta além dos slots"
-        descricao="“Não publiquei meus horários” e “não tenho vaga” chegariam como a mesma lista vazia se a API não os separasse. A rota separa, e a tela usa: aqui aparecem os três avisos que ela devolve além dos horários — jornada não publicada, fuso suposto por ninguém ter escolhido, e agenda conectada que parou de atualizar."
+        titulo="暂无开放时段"
+        descricao="区分尚未发布日程、时区未设置和关联日历停止同步三种情况。"
       >
         <PainelDeMarcacao
           ancora={ANCORA}
@@ -230,24 +229,24 @@ export function VitrineDaAgenda() {
           horariosPorDia={{}}
           publicouHorarios={false}
           fusoSuposto
-          fontesDefasadas={[{ nome: "Google · ana@clinica.com", desde: "ontem às 18h" }]}
+          fontesDefasadas={[{ nome: "Google · ana@example.com", desde: "昨天 18:00" }]}
         />
       </Secao>
 
       <Secao
         id="estados"
-        titulo="Os estados"
-        descricao="Vazio, carregando e erro — os três que aparecem antes de qualquer dado existir, e que decidem a primeira impressão de quem acabou de instalar."
+        titulo="页面状态"
+        descricao="空白、加载和出错状态"
       >
         <div className="rounded-lg border border-border bg-surface">
-          <EmptyAgenda primary={{ label: "Criar um tipo de agendamento", onClick: () => {} }} />
+          <EmptyAgenda primary={{ label: "创建预约类型", onClick: () => {} }} />
         </div>
         <div className="flex h-[280px]">
           <AgendaCarregando />
         </div>
         <div className="flex h-[200px]">
           <AgendaComErro
-            motivo="A agenda do Google de Ana Prado desconectou — o Google recusou a credencial guardada. Reconectar resolve; até lá, os agendamentos dela vindos de fora não aparecem."
+            motivo="Google 日历授权已失效。重新连接前，暂时无法查看外部预约。"
             onTentarDeNovo={() => {}}
           />
         </div>
