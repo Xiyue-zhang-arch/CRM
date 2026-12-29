@@ -34,7 +34,8 @@ const statusLabels: Record<string, string> = {
   cancelled: "已取消",
 };
 
-export function HomeDashboard({ data, displayName, workspaceName }: {
+export function HomeDashboard({ data, displayName, workspaceName, manager=true }: {
+  manager?: boolean;
   data: HomeDashboardData;
   displayName: string;
   workspaceName: string;
@@ -53,12 +54,15 @@ export function HomeDashboard({ data, displayName, workspaceName }: {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm text-muted-foreground">{today} · {workspaceName}</p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight">早上好，{displayName}</h1>
-          <p className="mt-2 text-sm text-muted-foreground">今天一起推进客户关系，让 Agent 承担重复的 CRM 操作。</p>
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight">{displayName}，{manager ? "经营总览" : "今日工作"}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">{manager ? "优先处理客户跟进风险、待批方案和待验收任务。" : "查看客户消息和近期到期的任务。"}</p>
         </div>
+        <div className="flex flex-wrap items-center gap-4">
+          {manager ? <><Link href="/app/operations" className="font-semibold text-primary">经营异常与复盘</Link>
         <Link href="/app/ai/workbench" className="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-[var(--color-accent-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent-500)]">
           <Robot size={17} aria-hidden /> 进入 Agent 工作台 <ArrowRight size={16} aria-hidden />
-        </Link>
+        </Link></> : <Link href="/app/tasks" className="font-semibold text-primary">查看待办任务</Link>}
+        </div>
       </header>
 
       <section aria-label="业务概览" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -74,7 +78,7 @@ export function HomeDashboard({ data, displayName, workspaceName }: {
       </section>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.9fr)]">
-        <section className="rounded-lg border bg-card">
+        {manager ? <section className="rounded-lg border bg-card">
           <div className="flex items-center justify-between border-b px-5 py-4">
             <div><h2 className="font-semibold">最近 Agent 活动</h2><p className="mt-1 text-xs text-muted-foreground">运行过程可在工作台完整回放</p></div>
             <Link href="/app/ai/workbench" className="text-sm text-accent hover:underline">查看工作台 <ArrowRight size={14} className="ml-1 inline" aria-hidden /></Link>
@@ -99,7 +103,12 @@ export function HomeDashboard({ data, displayName, workspaceName }: {
               <Link href="/app/ai/workbench" className="mt-3 text-sm font-medium text-accent hover:underline">运行第一个任务 <ArrowRight size={14} className="ml-1 inline" aria-hidden /></Link>
             </div>
           )}
-        </section>
+        </section> : <section className="rounded-lg border bg-card p-5 space-y-4">
+          <h2 className="font-semibold">今日工作</h2>
+          <Link className="block text-primary" href="/app/inbox">回复客户消息</Link>
+          <Link className="block text-primary" href="/app/kanban">检查在途商机</Link>
+          <Link className="block text-primary" href="/app/agenda">查看预约日程</Link>
+        </section>}
 
         <section className="rounded-lg border bg-card">
           <div className="flex items-center justify-between border-b px-5 py-4">

@@ -12,16 +12,14 @@ import { gerarAbordagemDeFormulario } from "@/lib/agent-engine/agent/abordagem-d
 import { llmEdgeConfigFromEnv } from "@/lib/agent-engine/edge/llm/credentials";
 import { assertServiceBoundarySupabase } from "@/lib/atendimento/origem";
 import { comSaida } from "./rodape-de-saida";
-import {
-  proximoEnvioDaEsteiraFria,
-  tetoDiarioDaEsteiraFria,
-} from "./ritmo-da-esteira-fria";
+import { proximoEnvioDaEsteiraFria, tetoDiarioDaEsteiraFria } from "./ritmo-da-esteira-fria";
 import { parseServiceBoundary } from "@/lib/atendimento/fronteira";
 import { autorizarContatoParaIA } from "@/lib/ai/elegibilidade/autorizacao";
 import { decidirPreGoLiveDoCanalViaSupabase } from "@/lib/ai/elegibilidade/consulta-pre-go-live";
 import { env } from "@/lib/env";
 import { logger } from "@/lib/logger";
 import { assertProspectingDelivery } from "./guard";
+import { markets } from "./fit";
 import { campaignConfigSchema } from "./schema";
 import { ProspectingError } from "./provider";
 import {
@@ -142,12 +140,13 @@ export async function sendNextCandidate(
   // mesmo caminho que já faz várias — e o envio é limitado a 1 por vez pelo
   // ritmo anti-banimento, então não há volume aqui para otimizar.
   const locale =
+    (c.search?.market ? markets[c.search.market]?.language : undefined) ??
     (
-      await db.query<{ locale: string | null }>(
-        "select locale from organizations where id=$1",
-        [c.organization_id],
-      )
-    ).rows[0]?.locale ?? null;
+      await db.query<{ locale: string | null }>("select locale from organizations where id=$1", [
+        c.organization_id,
+      ])
+    ).rows[0]?.locale ??
+    null;
   const preflight = await decidirPreGoLiveDoCanalViaSupabase(admin, {
     organizationId: c.organization_id,
     channelSessionId: cfg.channel_session_id,
@@ -176,11 +175,7 @@ export async function sendNextCandidate(
     // furar o intervalo mínimo que o operador configurou.
     await db.query(
       "update prospecting_campaigns set next_send_at=$3 where organization_id=$1 and id=$2",
-      [
-        c.organization_id,
-        c.id,
-        proximoEnvioDaEsteiraFria(new Date(), cfg.interval_minutes, knobs),
-      ],
+      [c.organization_id, c.id, proximoEnvioDaEsteiraFria(new Date(), cfg.interval_minutes, knobs)],
     );
     // Reserve the shared channel budget before the external effect, including uncertain attempts.
     await recordSend(db, c.organization_id, cfg.channel_session_id, now);
@@ -209,7 +204,7 @@ export async function sendNextCandidate(
       tenantId: c.organization_id,
       agentId: cfg.agent_id,
       leadId: p.contact_id,
-      instrucao: `${cfg.instruction}\nFaça uma primeira abordagem curta e transparente. Os dados vieram de pesquisa pública, não de um formulário preenchido pela pessoa. Não invente familiaridade, resultados ou interesse. Uma pergunta por vez. Critérios a confirmar durante a conversa: ${cfg.qualification}`,
+      instrucao: `${c.search?.market ? "Idioma da primeira abordagem: " + markets[c.search.market].language + ". " : ""}${cfg.instruction}\nFaça uma primeira abordagem curta e transparente. Os dados vieram de pesquisa pública, não de um formulário preenchido pela pessoa. Não invente familiaridade, resultados ou interesse. Uma pergunta por vez. Critérios a confirmar durante a conversa: ${cfg.qualification}`,
       origem: "Pesquisa de empresas",
       // NÃO é `automacao`: a pessoa não entrou em funil nenhum. O prompt do
       // ramo frio é o único que proíbe afirmar preenchimento — ver blocoDeModo.
@@ -261,7 +256,7 @@ export async function sendNextCandidate(
         // A SAÍDA vai junto da primeira mensagem, e é montada aqui — não pedida
         // ao modelo. Sem ela, a saída que a pessoa usa é "Denunciar spam", que
         // é invisível ao sistema e queima o número do CLIENTE que instalou.
-        // O idioma sai de `organizations.locale`: um rodapé em português numa
+        // A campanha define o idioma, com fallback em `organizations.locale`: um rodapé em português numa
         // instalação em espanhol oferece uma palavra que a pessoa não responde,
         // e o detector de opt-out só reconhece a palavra ISOLADA.
         body: comSaida(generated.texto, locale),
@@ -392,8 +387,7 @@ export async function tickProspecting(pool: pg.Pool, admin: SupabaseClient) {
             // busca e o envio, uma instabilidade de um segundo no provedor — e a
             // lista só voltava se alguém abrisse a tela e retomasse à mão. É o
             // oposto do que a casa faz em todo lugar: item ruim marca o ITEM.
-            const doCandidato =
-              error instanceof ProspectingError && error.escopo === "candidato";
+            const doCandidato = error instanceof ProspectingError && error.escopo === "candidato";
             const motivo =
               error instanceof ProspectingError
                 ? error.message

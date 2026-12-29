@@ -104,6 +104,16 @@ export const GRUPO_NO_RODAPE: NavGroupId = "organizacao";
  */
 export const NAV_CATALOG = [
   {
+    href: "/app/operations",
+    label: "经营异常与复盘",
+    description: "核查销量与客户跟进异常，审批方案，派发任务并复盘结果。",
+    icon: "ChartLineUp",
+    group: "analise",
+    minRole: "manager",
+    section: "经营管理",
+    sidebar: true,
+  },
+  {
     href: "/app",
     label: "Início",
     description: "Resumo da operação, das tarefas e da atividade dos Agents.",

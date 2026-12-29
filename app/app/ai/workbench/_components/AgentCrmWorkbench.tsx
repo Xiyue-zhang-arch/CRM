@@ -262,6 +262,7 @@ export function AgentCrmWorkbench({
   modelConfigured,
   canCopy,
   initialLead,
+  investigation,
   readOnly = false,
   themeControl,
 }: {
@@ -270,16 +271,17 @@ export function AgentCrmWorkbench({
   canCopy: boolean;
   readOnly?: boolean;
   themeControl?: React.ReactNode;
+  investigation?: string;
   initialLead?: { id: string; title: string; pipelineId: string } | null;
 }) {
   const shelf = useRef<HTMLButtonElement>(null);
   const [saved,setSaved]=useState<SavedRun[]>([]);
   const [liked,setLiked]=useState<string[]>([]);
   const [seen,setSeen]=useState<string[]>([]);
-  const [agentId, setAgentId] = useState(agents[0]?.id ?? "");
-  const [task, setTask] = useState("");
-  const [mode, setMode] = useState<"inspect" | "act">(initialLead ? "act" : "inspect");
-  const [delegateMission, setDelegateMission] = useState(Boolean(initialLead));
+  const [agentId, setAgentId] = useState((investigation ? agents.find(a=>a.builtinKey==="crm_supervisor") : agents[0])?.id ?? "");
+  const [task, setTask] = useState(investigation ?? "");
+  const [mode, setMode] = useState<"inspect" | "act">(initialLead && !investigation ? "act" : "inspect");
+  const [delegateMission, setDelegateMission] = useState(Boolean(initialLead && !investigation));
   const [acceptanceCriteria, setAcceptanceCriteria] = useState("");
   const [observableLeadStatus, setObservableLeadStatus] = useState<"" | "open" | "won" | "lost">(
     "",

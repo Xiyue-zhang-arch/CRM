@@ -6,6 +6,10 @@
 > Precedência quando dois documentos discordam: `CLAUDE.md` > `docs/specs/` > `docs/prd/` >
 > `HANDOFF-*.md` > `README.md`.
 
+## 本地界面与验收
+
+本地 CRM 统一使用 `http://localhost:3000` 的 Next.js 主应用。开发、验收、截图和录屏都使用主应用的实际路由。禁止另建独立静态演示站、回放服务或对应的发布产物。后台 Worker、数据库和外部集成沿用各自的端口。
+
 ## Project Overview
 
 Sistema operacional de vendas open source com agentes de IA nativos, multi-nicho (e-commerce,

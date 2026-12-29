@@ -1,7 +1,9 @@
+import { markets } from "./fit";
 import { z } from "zod";
 
 export const campaignConfigSchema = z
   .object({
+    candidate_ids: z.array(z.string().uuid()).min(1).max(100).optional(),
     agent_id: z.string().uuid(),
     channel_session_id: z.string().uuid(),
     pipeline_id: z.string().uuid(),
@@ -17,6 +19,9 @@ export const campaignConfigSchema = z
 export const searchSchema = z
   .object({
     name: z.string().trim().min(2).max(120),
+    market: z.enum(["us", "de", "gb", "vn", "sg", "cn", "br"]).optional(),
+    target: z.string().trim().max(300).optional(),
+    exclude: z.string().trim().max(300).optional(),
     niche: z.string().trim().min(2).max(120),
     location: z.string().trim().min(2).max(160),
     limit: z.number().int().min(1).max(100).default(20),
@@ -34,6 +39,7 @@ export const prospectingInputSchema = z.discriminatedUnion("action", [
   z
     .object({ action: z.literal("start"), id: z.string().uuid(), config: campaignConfigSchema })
     .strict(),
+  z.object({ action: z.literal("research"), id: z.string().uuid() }).strict(),
   z.object({ action: z.literal("pause"), id: z.string().uuid() }).strict(),
   z.object({ action: z.literal("resume"), id: z.string().uuid() }).strict(),
 ]);
@@ -54,7 +60,10 @@ export interface Prospect {
 }
 
 /** The existing Maps integrations normalize Brazilian numbers; never guess a foreign country. */
-export function normalizeProspect(item: Record<string, unknown>): Prospect | null {
+export function normalizeProspect(
+  item: Record<string, unknown>,
+  market: keyof typeof markets = "br",
+): Prospect | null {
   const str = (key: string, limit = 500) =>
     typeof item[key] === "string" ? (item[key] as string).trim().slice(0, limit) : null;
   const name = str("title", 200);
@@ -63,8 +72,17 @@ export function normalizeProspect(item: Record<string, unknown>): Prospect | nul
     return null;
   const raw = str("phoneUnformatted") || str("phone") || "";
   let digits = raw.replace(/\D/g, "");
-  if (!raw.startsWith("+") && [10, 11].includes(digits.length)) digits = `55${digits}`;
-  const phone = /^55\d{10,11}$/.test(digits) ? `+${digits}` : null;
+  if (market === "br" && !raw.startsWith("+") && [10, 11].includes(digits.length))
+    digits = `55${digits}`;
+  const canonical =
+    market === "br"
+      ? /^55\d{10,11}$/.test(digits)
+      : raw.startsWith("+") &&
+        /^\+[\d ().-]+$/.test(raw) &&
+        digits.startsWith(markets[market].prefix) &&
+        /^[1-9]\d{7,14}$/.test(digits) &&
+        (market !== "us" || digits.length === 11);
+  const phone = canonical ? `+${digits}` : null;
   const urls = (key: string) =>
     Array.isArray(item[key])
       ? (item[key] as unknown[])

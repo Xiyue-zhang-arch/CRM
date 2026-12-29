@@ -238,5 +238,5 @@ needs_review。覆盖匹配仍不能证明任意自然语言声明正确，也�
 旧 rubric 缓存不复用，不新增后台自动 Judge。证据导出仅允许本机固定合成演示；白名单保留计量、
 事件和脱敏工具摘要，不导出系统 Prompt、隐藏推理、凭据或原始客户正文。
 
-演示入口：`examples/chat-first-demo/dist/index.html` 的“真实模型录制”；查看历史录制不调用模型。
+在 [Agent 工作台](http://localhost:3000/app/ai/workbench) 的运行详情中查看当前组织的历史记录。
 真实运行和测试证据见 `docs/testing/agent-services-real-run-2026-10-03.md`。

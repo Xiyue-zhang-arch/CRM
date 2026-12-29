@@ -53,6 +53,7 @@ const criacaoSchema = z.object({
 });
 
 const listaSchema = z.object({
+  id: z.string().uuid().optional(),
   status: z.enum(SITUACOES_DA_TAREFA).optional(),
   priority: z.enum(PRIORIDADES_DA_TAREFA).optional(),
   lead_id: z.string().uuid().optional(),
@@ -91,6 +92,7 @@ export async function GET(req: NextRequest): Promise<Response> {
     .order("created_at", { ascending: false })
     .limit(500);
 
+  if (filtros.id) query = query.eq("id", filtros.id);
   if (filtros.status) query = query.eq("status", filtros.status);
   if (filtros.priority) query = query.eq("priority", filtros.priority);
   if (filtros.lead_id) query = query.eq("lead_id", filtros.lead_id);

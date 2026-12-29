@@ -11,9 +11,6 @@ node_modules
 .next/
 out/
 dist/
-# Authored, buildless demo source; shipped independently from the Next.js app.
-!examples/chat-first-demo/dist/
-!examples/chat-first-demo/dist/**
 build/
 .turbo/
 .vercel/
@@ -171,6 +168,7 @@ __pycache__/
 # Keep reviewed evidence/, authored examples/ and deployment YAML versioned.
 /output/
 /tmp/
+/career-artifacts/
 /scratchpad/
 /.local/
 /secrets/

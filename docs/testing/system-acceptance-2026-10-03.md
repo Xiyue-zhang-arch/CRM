@@ -10,7 +10,7 @@ Mem0、WeKnora Wiki、Langfuse 三个真实本地服务已接通，真实模型�
 
 ## 环境与证据边界
 
-- CRM 真服务：`http://localhost:3009`；3008 是录制回放演示，不能作为实时后端验收证据。
+- CRM 真服务：`http://localhost:3009`。
 - macOS 16GB 内存，Docker VM 保持 4GB。验收时错峰暂停 Langfuse Web/Worker，随后恢复；没有扩大 VM、清空 Supabase 或删除持久化卷。
 - Node 26.0.0、Next.js 16.3.5；不是项目标准 Node 22 的验证矩阵。数据库使用已缓存的 PostgreSQL 15 镜像，不代表 PostgreSQL 17 或完整 VPS 部署也已验收。
 - 真实模型来自组织的加密凭据：`opencode / space-bunny-free`。没有把测试替身称为真实模型，没有提交凭据、浏览器登录态、私有续跑状态或隐藏推理。

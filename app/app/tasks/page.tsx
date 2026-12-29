@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
@@ -26,12 +27,21 @@ export const metadata: Metadata = { title: "任务" };
  * Criar e editar é `agent` — e a rota cobra de novo (`requireRole("agent")`).
  * A tela esconder o botão é cortesia, não autorização.
  */
-export default async function TarefasPage() {
+export default async function TarefasPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ task?: string }>;
+}) {
+  const task = z
+    .string()
+    .uuid()
+    .safeParse((await searchParams).task);
   const user = await requireAuth();
   const activeOrg = await resolveActiveOrg(user);
   if (!activeOrg) redirect("/app");
 
-  const podeEditar = (user.is_platform_admin && !user.support) || ROLE_RANK[activeOrg.role] >= ROLE_RANK.agent;
+  const podeEditar =
+    (user.is_platform_admin && !user.support) || ROLE_RANK[activeOrg.role] >= ROLE_RANK.agent;
 
-  return <TarefasClient podeEditar={podeEditar} />;
+  return <TarefasClient key={task.data} taskId={task.data} podeEditar={podeEditar} />;
 }

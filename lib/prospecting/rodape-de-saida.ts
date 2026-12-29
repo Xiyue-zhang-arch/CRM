@@ -44,9 +44,15 @@ const PALAVRA_POR_IDIOMA: Record<string, string> = {
   // aprovadas pedem é BAJA, e ela está no conjunto por causa disso.
   es: "BAJA",
   en: "STOP",
+  zh: "STOP",
+  de: "STOP",
+  vi: "STOP",
 };
 
 const TEXTO_POR_IDIOMA: Record<string, (palavra: string) => string> = {
+  zh: (p) => "如不希望继续收到消息，请单独回复 " + p + "。",
+  de: (p) => "Falls Sie keine weiteren Nachrichten wünschen, antworten Sie mit " + p + ".",
+  vi: (p) => "Nếu không muốn nhận thêm tin nhắn, vui lòng trả lời " + p + ".",
   pt: (p) => `Se não quiser mais receber mensagens, responda ${p}.`,
   es: (p) => `Si no querés recibir más mensajes, respondé ${p}.`,
   en: (p) => `If you'd rather not receive these messages, reply ${p}.`,

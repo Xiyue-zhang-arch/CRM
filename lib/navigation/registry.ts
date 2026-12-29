@@ -110,6 +110,55 @@ export const NAV_DESTINATIONS: NavDestination[] = NAV_CATALOG.map((d) => ({
  */
 export { canSee } from "./interface";
 
+// Keep hub ownership and permissions in the catalog. Only the side rail follows
+// the order of work. User-selected destinations without a hub stay reachable.
+export function workflowGroups(platform: boolean, role: Role | null, settings?: InterfaceSettings) {
+  const original = sidebarGroups(platform, role, settings);
+  const allowed = new Set<string>(destinosDaInterface(settings, platform, role).map((d) => d.href));
+  const paths = new Map(NAV_DESTINATIONS.map((d) => [d.href, d]));
+  const used = new Set<string>();
+  function section(id: string, label: string, links: string[], hubId?: NavGroupId) {
+    const hub = original.find((entry) => entry.group.id === hubId)?.group.hub;
+    const items = links.flatMap((href) => {
+      const d = paths.get(href);
+      if (!d || !allowed.has(href) || used.has(href)) return [];
+      used.add(href);
+      return [href === "/app" ? { ...d, label: "今日工作台" } : d];
+    });
+    return { group: { id, label, hub }, items };
+  }
+  const groups = [
+    section("work", "我的工作", ["/app", "/app/ai/workbench", "/app/tasks", "/app/agenda"]),
+    section("clients", "客户开发与沟通", [
+      "/app/prospecting",
+      "/app/inbox",
+      "/app/contacts",
+      "/app/templates",
+    ]),
+    section(
+      "pipeline",
+      "销售推进",
+      ["/app/kanban", "/app/radar", "/app/ai/followups", "/app/products"],
+      "crm",
+    ),
+    section("settlement", "订单与结算", ["/app/comandas", "/app/faturamento"]),
+    section(
+      "management",
+      "经营管理",
+      ["/app/operations", "/app/metrics", "/app/ads/meta", "/app/activities"],
+      "analise",
+    ),
+    section("automation", "AI 管理中心", ["/app/ai/routers"], "ia"),
+    section(
+      "integration",
+      "渠道接入",
+      original.flatMap((g) => g.items.map((d) => d.href)),
+    ),
+    section("organizacao", "系统管理", [], "organizacao"),
+  ];
+  return groups.filter((g) => g.items.length || g.group.hub);
+}
+
 /** Projeção do sidebar: só o uso diário, agrupado, sem grupo vazio. */
 export function sidebarGroups(
   isPlatformAdmin: boolean,
@@ -122,7 +171,10 @@ export function sidebarGroups(
   return NAV_GROUPS.map((group) => ({
     group,
     items: NAV_DESTINATIONS.filter(
-      (d) => d.group === group.id && (d.sidebar || (!group.hub && !!settings?.destinos)) && visible.has(d.href),
+      (d) =>
+        d.group === group.id &&
+        (d.sidebar || (!group.hub && !!settings?.destinos)) &&
+        visible.has(d.href),
     ),
   })).filter(
     (g) =>

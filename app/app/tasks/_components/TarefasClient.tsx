@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,7 @@ import { ListaDeTarefas } from "./ListaDeTarefas";
 /** "aberto" não é uma situação do banco: é o filtro que a tela abre por padrão. */
 type FiltroDeSituacao = "aberto" | SituacaoDaTarefa;
 
-export function TarefasClient({ podeEditar }: { podeEditar: boolean }) {
+export function TarefasClient({ podeEditar, taskId }: { podeEditar: boolean; taskId?: string }) {
   const t = useT();
   const [modo, setModo] = useState<"lista" | "calendario">("lista");
   const [situacao, setSituacao] = useState<FiltroDeSituacao>("aberto");
@@ -46,7 +47,7 @@ export function TarefasClient({ podeEditar }: { podeEditar: boolean }) {
     apagarTarefa,
     alternarConcluida,
   } = useTasks(
-    situacao === "aberto" ? { aberto: true } : { status: situacao },
+    taskId ? { id: taskId } : situacao === "aberto" ? { aberto: true } : { status: situacao },
   );
 
   function abrirNova(dia?: string) {
@@ -81,21 +82,24 @@ export function TarefasClient({ podeEditar }: { podeEditar: boolean }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Select
-            value={situacao}
-            onValueChange={(v) => setSituacao(v as FiltroDeSituacao)}
-          >
-            <SelectTrigger className="h-9 w-[168px] text-xs">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="aberto">{t("Em aberto")}</SelectItem>
-              <SelectItem value="pending">{t("Pendente")}</SelectItem>
-              <SelectItem value="in_progress">{t("Em andamento")}</SelectItem>
-              <SelectItem value="done">{t("Concluída")}</SelectItem>
-              <SelectItem value="cancelled">{t("Cancelada")}</SelectItem>
-            </SelectContent>
-          </Select>
+          {taskId ? (
+            <Link href="/app/tasks" className="text-sm text-primary">
+              查看全部任务
+            </Link>
+          ) : (
+            <Select value={situacao} onValueChange={(v) => setSituacao(v as FiltroDeSituacao)}>
+              <SelectTrigger className="h-9 w-[168px] text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="aberto">{t("Em aberto")}</SelectItem>
+                <SelectItem value="pending">{t("Pendente")}</SelectItem>
+                <SelectItem value="in_progress">{t("Em andamento")}</SelectItem>
+                <SelectItem value="done">{t("Concluída")}</SelectItem>
+                <SelectItem value="cancelled">{t("Cancelada")}</SelectItem>
+              </SelectContent>
+            </Select>
+          )}
 
           <div className="flex items-center gap-0.5 rounded-md border bg-muted p-0.5">
             <button

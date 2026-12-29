@@ -1,3 +1,4 @@
+import { prospectFit } from "./fit";
 import type pg from "pg";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createContactHandler } from "@/app/api/v1/contacts/_handler";
@@ -177,7 +178,7 @@ export async function synchronizeSearch(db: pg.PoolClient, admin: SupabaseClient
   await db.query("begin");
   try {
     for (const item of items) {
-      const p = normalizeProspect(item);
+      const p = normalizeProspect(item, c.search.market);
       if (!p) continue;
       const result = await db.query(
         "insert into prospecting_candidates(organization_id,campaign_id,place_id,phone,data) values($1,$2,$3,$4,$5) on conflict do nothing",
@@ -291,6 +292,19 @@ export async function activateCampaign(
       ).rows.length
     )
       throw new ProspectingError("Pause a campanha atual antes de iniciar outra.", 409);
+    if (!config.candidate_ids?.length && !c.config)
+      throw new ProspectingError("请先逐家确认本次触达的企业。");
+    if (config.candidate_ids?.length) {
+      const chosen = await db.query<Candidate>(
+        "select * from prospecting_candidates where organization_id=$1 and campaign_id=$2 and id=any($3::uuid[])",
+        [org, id, config.candidate_ids],
+      );
+      if (
+        chosen.rows.length !== config.candidate_ids.length ||
+        chosen.rows.some((p) => !p.phone || !prospectFit(p.data, c.search).eligible)
+      )
+        throw new ProspectingError("候选企业不可用，请核对电话、排除条件及所属计划。");
+    }
     if (c.config && JSON.stringify(campaignConfigSchema.parse(c.config)) !== JSON.stringify(config))
       throw new ProspectingError(
         "A preparação já começou. Retome com a mesma configuração da campanha.",
@@ -308,9 +322,16 @@ export async function activateCampaign(
       )
     ).rows;
     for (const p of candidates) {
+      if (config.candidate_ids && !config.candidate_ids.includes(p.id)) {
+        await db.query(
+          "update prospecting_candidates set status='skipped',error='未入选本次触达' where organization_id=$1 and campaign_id=$2 and id=$3",
+          [org, id, p.id],
+        );
+        continue;
+      }
       if (!p.phone) {
         await db.query(
-          "update prospecting_candidates set status='skipped',error='Sem telefone brasileiro válido.' where organization_id=$1 and id=$2",
+          "update prospecting_candidates set status='skipped',error='缺少可核实的电话号码。' where organization_id=$1 and id=$2",
           [org, p.id],
         );
         continue;

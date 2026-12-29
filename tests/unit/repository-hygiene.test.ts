@@ -1,6 +1,6 @@
 /**
  * Root session notes obscured the product entry points. Keep historical notes
- * in docs, ignore private local output, but never hide deploy/demo/test source.
+ * in docs, ignore private local output, but never hide deploy/app/test source.
  * Query Git's real ignore engine rather than matching .gitignore text.
  */
 import { execFileSync, spawnSync } from "node:child_process";
@@ -25,6 +25,7 @@ describe("repository hygiene", () => {
   it.each([
     "output/session/report.md",
     "tmp/probe.json",
+    "career-artifacts/guide.html",
     "scratchpad/task.md",
     ".local/settings.json",
     "secrets/provider.json",
@@ -63,7 +64,7 @@ describe("repository hygiene", () => {
     "infra/local-agent-services/docker-compose.yml",
     "docs/handoffs/HANDOFF.md",
     "docs/handoffs/RELATORIO-W1-GATILHOS.md",
-    "examples/chat-first-demo/dist/index.html",
+    "app/app/ai/workbench/page.tsx",
     "evidence/reviewed-proof.png",
     "tests/e2e/configs/live.config.ts",
     "supabase/baseline.sql",

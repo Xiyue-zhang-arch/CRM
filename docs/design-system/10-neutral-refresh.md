@@ -37,10 +37,7 @@ não regrava preferências. O compositor continua ancorado, com rolagem interna;
 configurações e detalhes mantêm Radix Sheet, foco, Escape e histórico de navegação.
 Os testes existentes de workbench e tema exercitam esses contratos.
 
-A demonstração em `examples/chat-first-demo` serve para inspeção visual com
-amostras. Não é prova de login, banco, envio, runtime de agentes ou integração de
-produção. A QA autenticada com banco fresco e screenshots do produto continua
-necessária antes de tratar a mudança como pronta para produção.
+界面验收应在 3000 端口的 Next.js 主应用登录后进行。截图和录屏使用实际业务页面。
 
 ## Verificação desta alteração
 

@@ -26,5 +26,5 @@ export default async function AppHome() {
   }
 
   const displayName = user.full_name?.trim().split(/\s+/)[0] || "伙伴";
-  return <HomeDashboard data={result.data} displayName={displayName} workspaceName={org.name} />;
+  return <HomeDashboard manager={roleAtLeast(org.role,"manager")} data={result.data} displayName={displayName} workspaceName={org.name} />;
 }

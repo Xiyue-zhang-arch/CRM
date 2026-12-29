@@ -17,6 +17,7 @@ const BASE = "/api/v1/tasks";
 const CHAVE = ["crm_tasks"] as const;
 
 export interface FiltrosDeTarefa {
+  id?:string;
   status?: string;
   priority?: string;
   lead_id?: string;
@@ -41,6 +42,7 @@ export function useTasks(filtros: FiltrosDeTarefa = {}) {
   const queryClient = useQueryClient();
 
   const params = new URLSearchParams();
+  if (filtros.id) params.set("id", filtros.id);
   if (filtros.status) params.set("status", filtros.status);
   if (filtros.priority) params.set("priority", filtros.priority);
   if (filtros.lead_id) params.set("lead_id", filtros.lead_id);

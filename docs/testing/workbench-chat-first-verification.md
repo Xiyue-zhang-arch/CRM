@@ -1,9 +1,9 @@
 # Chat-first Workbench verification — 2026-10-01
 
 Base: `fc80b14dc88406ab6f5e6ec3ed9ca61d632c0674`. Scope: real Workbench UI, its
-route-specific AppShell layout, isolated demo source, and design/Wiki examples.
+route-specific AppShell layout, and design/Wiki examples.
 The backend runtime, database schema, role guards, workflow configuration and branch protection
-are unchanged. The UI calls the original APIs; fictional demo code is isolated under `examples/`.
+are unchanged. The UI calls the original APIs.
 
 ## Native UI checks
 
@@ -36,20 +36,6 @@ turns, unchanged request payloads, Enter/Shift+Enter/IME, duplicate submit guard
 failed submit, acknowledged-run read failure and recovery, explicit mission acceptance and reset,
 settings/modal dismissal, enabled focus restoration, active/deep-linked history and stale responses,
 external approval resolution, approve/reject/undo, visible in-panel errors and cancel conflicts.
-
-## Isolated demo checks
-
-The [standalone demo](../../examples/chat-first-demo/README.md)'s five `npm test` suites pass: retained CRM/Mission smoke, complete-navigation
-smoke, chat DOM/IME, executable runtime lab, and runtime-lab DOM/provenance/reload/reset.
-The tests exercise all 62 retained render targets and structural narrow-screen rules; they do
-not claim rendered mobile geometry. All 17 file hashes in `artifact-manifest.json` match the
-copied source. No hosting IDs, credentials or personal filesystem defaults are included.
-
-The example uses classic browser scripts and a CommonJS Node test harness. A narrow ESLint
-configuration permits CommonJS only in that example's test files and dual browser/Node engine.
-It is not excluded from lint; the existing unused-variable and test-console warnings are reported.
-Production TypeScript/import rules are unchanged. See the example README for the precise boundary
-between locally executed fixture traces and excerpts from the historical model report.
 
 ## Existing aggregate-check failures
 

@@ -11,7 +11,10 @@ playwright.config.ts
 *.png
 *.log
 .lina
-docs
+docs/**
+!docs/audits/
+!docs/audits/ontology-32/
+!docs/audits/ontology-32/snapshot-v1.json
 tasks
 scratchpad
 .vercel

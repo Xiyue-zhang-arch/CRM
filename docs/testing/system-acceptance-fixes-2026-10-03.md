@@ -46,7 +46,7 @@
 - Langfuse：记忆 trace `aef0b71b006f72c406df31ead4e22a2b`，9 observations、3 model、3 tool、7 scores，semantic=92、overall=89；多 Agent trace `f20bc82ffbdd3c35b054cffcc7210687`，36 observations、12 model、15 tool、9 scores，semantic=80、overall=79。均通过鉴权 API 实际回读，input/output 为空。包含结果提交和 Judge，不能当成 CRM 业务工具次数。
 - 遥测投递先排空积压并等待 Worker，初次未查到 trace 的失败保留。不能只凭 drain=done 判定落库；最终回读已证明新两条 trace 与分数主体一致。
 - 本机迁移前保留私有数据库备份；在事务内补齐 0400–0404 与 0408，退出 0。contacts=8、crm_leads=9、messages=0、workbench_runs=95、customer_memories=3，前后不变；3 张缺失表已建成，合法 GUC 函数已回读。备份含敏感数据，未提交 GitHub。
-- 最终生产构建已通过并重启 `http://localhost:3009`，静态录制演示 `3008` 不是这个真实后端。Docker VM 保持 4GB，没有清空卷或提高内存。
+- 最终生产构建已通过并重启 `http://localhost:3009`。Docker VM 保持 4GB，没有清空卷或提高内存。
 
 ## 最终门禁
 

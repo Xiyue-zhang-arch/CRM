@@ -47,4 +47,4 @@ What that one command does, as a breakdown and not as more steps:
 - Launch exports `OPENCODE_BASE_URL=https://opencode.ai/zen/go/v1` when that variable is unset. The credential validator and the Pi adapter both read it (empty stays `https://opencode.ai/zen/v1`) and send `x-opencode-session` (`OPENCODE_SESSION`, or `crm` when empty). The providers screen still does not accept a custom OpenCode base URL. A run that shows `该模型没有有效凭据` means `validated_at` is still null — wait for validation, do not write it in SQL.
 - The worker pid must stay alive. A timeline that never grows past the queued event is not a completed proof.
 - `AI_INTEGRATION_BINDINGS` stays unset, so memory status is `local`, not a remote Mem0 hit. `local_fallback` would mean a binding exists and search failed. Do not start the local agent-services compose for this run. Feishu (`向飞书同事提问`) and WeKnora are not configured here and are not part of this proof.
-- A fresh baseline has no demo lead. This inspect run does not need one. Do not point the browser at the disconnected demo server on port 3008.
+- A fresh baseline has no demo lead. This inspect run does not need one.

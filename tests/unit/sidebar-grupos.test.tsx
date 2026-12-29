@@ -64,7 +64,7 @@ describe("Sidebar agrupado", () => {
       .filter(Boolean);
     // Organização não tem título aqui: seu hub (Configurações) vive no rodapé
     // fixo, fora da área que rola — medido, ele caía fora da dobra até em 1080px.
-    expect(titulos).toEqual(["Atendimento", "CRM", "Agente de IA", "Canais", "Análise"]);
+    expect(titulos).toEqual(["我的工作","客户开发与沟通","销售推进","订单与结算","经营管理","AI 管理中心","渠道接入"]);
   });
 
   it("leva às Etapas do funil pelo CRM, e não por Configurações", () => {
@@ -134,8 +134,8 @@ describe("Sidebar agrupado", () => {
     comoPapel("agent");
     render(<Sidebar collapsed={false} />);
     const titulos = screen.getAllByRole("heading").map((el) => el.textContent?.trim());
-    expect(titulos).not.toContain("Canais");
-    expect(titulos).toContain("Atendimento");
+    expect(titulos).not.toContain("渠道接入");
+    expect(titulos).toContain("客户开发与沟通");
   });
 
   it("oferece o hub dos grupos que têm um", () => {

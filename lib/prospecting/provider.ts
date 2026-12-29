@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { markets } from "./fit";
 import type { SearchInput } from "./schema";
 
 /**
@@ -78,8 +79,8 @@ export async function startSearch(key: string, input: SearchInput) {
         searchStringsArray: [input.niche],
         locationQuery: input.location,
         maxCrawledPlacesPerSearch: input.limit,
-        language: "pt-BR",
-        countryCode: "br",
+        language: markets[input.market??"br"].language,
+        countryCode: input.market??"br",
         skipClosedPlaces: true,
         scrapeContacts: input.enrich,
         maxReviews: 0,

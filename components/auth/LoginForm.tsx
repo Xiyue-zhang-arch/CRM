@@ -24,7 +24,7 @@ export function LoginForm({ next, phoneEnabled }: { next?: string; phoneEnabled?
     setValue,
     clearErrors,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isReady },
   } = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
     defaultValues: { method: "email", email: "", password: "" },
@@ -69,7 +69,7 @@ export function LoginForm({ next, phoneEnabled }: { next?: string; phoneEnabled?
           <button
             type="button"
             key={key}
-            disabled={isPending}
+            disabled={!isReady || isPending}
             aria-pressed={method === key}
             onClick={() => {
               if (key === method) return;
@@ -140,10 +140,11 @@ export function LoginForm({ next, phoneEnabled }: { next?: string; phoneEnabled?
       <Button
         type="submit"
         className="w-full"
-        disabled={isPending || (method === "phone" && phoneEnabled === false)}
+        disabled={!isReady || isPending || (method === "phone" && phoneEnabled === false)}
       >
-        {isPending ? t("Entrando...") : t("Entrar")}
+        {!isReady ? "正在加载登录表单…" : isPending ? t("Entrando...") : t("Entrar")}
       </Button>
+      <noscript>请启用 JavaScript 后刷新页面再登录。</noscript>
     </form>
   );
 }

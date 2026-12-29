@@ -50,14 +50,14 @@ describe("a abordagem fria oferece uma saída", () => {
     expect(rodapeDeSaida("en-US")).toContain("STOP");
     // Idioma desconhecido cai no padrão do produto, COM rodapé. Ficar sem é o
     // defeito que este módulo conserta.
-    expect(rodapeDeSaida("de-DE")).toContain("PARAR");
+    expect(rodapeDeSaida("fr-FR")).toContain("PARAR");
     expect(rodapeDeSaida(null)).toContain("PARAR");
   });
 });
 
 describe("e a saída oferecida realmente funciona (a volta)", () => {
   it("responder a palavra do rodapé é reconhecido como pedido de saída", () => {
-    for (const locale of ["pt-BR", "es-AR", "en-US"]) {
+    for (const locale of ["pt-BR", "es-AR", "en-US","de-DE","zh-CN","vi-VN"]) {
       const palavra = palavraDeSaida(locale);
       expect(
         ehPedidoDeOptOut(palavra),

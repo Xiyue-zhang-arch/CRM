@@ -1,3 +1,4 @@
+import { webEnabled, webEvidence } from "@/lib/prospecting/web-evidence";
 import { randomUUID } from "node:crypto";
 import { requireRole } from "@/lib/auth/require-role";
 import { requireSupportWrite } from "@/lib/impersonate/support";
@@ -63,6 +64,7 @@ export async function GET() {
     ]);
     return ok(
       {
+        webEnabled: webEnabled(org),
         configured: !!settings.rows.length,
         campaigns: campaigns.rows,
         candidates: candidates.rows,
@@ -102,7 +104,8 @@ export async function POST(req: Request) {
     const pool = getRequestPool();
     const admin = createAdminClient();
     let result: unknown;
-    if (body.action === "configure") {
+    if (body.action === "research") result = await webEvidence(pool, org, body.id);
+    else if (body.action === "configure") {
       await configureCredential(pool, admin, org, body.api_key);
       result = { configured: true };
     } else if (body.action === "search")

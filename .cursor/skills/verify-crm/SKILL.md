@@ -5,7 +5,7 @@ description: "Drive the Pi Native CRM Agent–CRM workbench in a browser against
 
 # Verify the CRM workbench
 
-The surface is the authenticated web UI. The workbench the manager uses is `http://127.0.0.1:$PORT/app/ai/workbench`. The conversation pane is `getByRole('region', { name: 'Agent 对话' })`. Login, onboarding, kanban, and model settings are the same app. Do not prove a journey with `node scripts/serve-agent-demo.mjs` (port 3008): that demo is disconnected from this backend.
+The surface is the authenticated web UI. The workbench the manager uses is `http://127.0.0.1:$PORT/app/ai/workbench`. The conversation pane is `getByRole('region', { name: 'Agent 对话' })`. Login, onboarding, kanban, and model settings are the same app. Use the authenticated Next.js app on port 3000 for product screenshots and recordings.
 
 The harness is `control-crm` in this directory's `scripts/`. One run owns one loopback stack. A second launch refuses while that app pid is alive, and launch refuses when port `VERIFY_CRM_PORT` (default `3011`) is taken or when `supabase status` already reports a stack. Supabase local is pinned to ports 54321 and 54322 by `supabase/config.toml`, so two stacks cannot share a machine.
 

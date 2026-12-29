@@ -11,11 +11,19 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { apiClient } from "@/lib/api/client";
 import { useT } from "@/hooks/i18n/useT";
-import { safePublicLink, type CampaignConfig, type Prospect } from "@/lib/prospecting/schema";
+import { WebEvidence } from "./WebEvidence";
+import { markets, prospectFit } from "@/lib/prospecting/fit";
+import {
+  safePublicLink,
+  type SearchInput,
+  type CampaignConfig,
+  type Prospect,
+} from "@/lib/prospecting/schema";
 import { ProspectingAgentBuilder, type CreatedProspectingAgent } from "./_create-agent";
 import type { ProspectingAgentSetupInput } from "@/lib/prospecting/agent-setup-schema";
 
 type Campaign = {
+  search?: SearchInput;
   id: string;
   name: string;
   status: string;
@@ -37,6 +45,7 @@ type Candidate = {
   conversation_id: string | null;
 };
 type State = {
+  webEnabled?: boolean;
   configured: boolean;
   campaigns: Campaign[];
   candidates: Candidate[];
@@ -94,6 +103,10 @@ export function ProspectingClient() {
   const [key, setKey] = useState("");
   const [settings, setSettings] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
+  const [market, setMarket] = useState<keyof typeof markets>("us");
+  const [target, setTarget] = useState("");
+  const [exclude, setExclude] = useState("");
+  const [picks, setPicks] = useState<Record<string, string[]>>({});
   const [niche, setNiche] = useState("");
   const [location, setLocation] = useState("");
   const [limit, setLimit] = useState(20);
@@ -152,6 +165,10 @@ export function ProspectingClient() {
     );
   }
   const candidates = data?.candidates.filter((c) => c.campaign_id === campaign?.id) ?? [];
+  const selectedIds = config.candidate_ids ?? picks[campaign?.id ?? ""] ?? [];
+  const ranked = candidates
+    .map((c) => ({ c, fit: prospectFit(c.data, campaign?.search) }))
+    .sort((a, b) => b.fit.rank - a.fit.rank);
   async function perform(body: unknown, message: string) {
     setBusy(true);
     setError(null);
@@ -242,11 +259,36 @@ export function ProspectingClient() {
         <aside className="flex flex-col gap-5">
           <Card className="p-5">
             <h2 className="text-lg font-semibold">{t("1. Encontrar empresas")}</h2>
+            {campaign?.search && (
+              <Button
+                variant="outline"
+                className="mt-3"
+                onClick={() => {
+                  const s = campaign.search!;
+                  setMarket(s.market ?? "br");
+                  setNiche(s.niche);
+                  setTarget(s.target ?? "");
+                  setExclude(s.exclude ?? "");
+                  setLocation(s.location);
+                }}
+              >
+                复用当前计划的客户画像
+              </Button>
+            )}
             <form
               className="mt-4 space-y-4"
               onSubmit={async (e) => {
                 e.preventDefault();
-                const fingerprint = JSON.stringify([niche, location, limit, budget, enrich]);
+                const fingerprint = JSON.stringify([
+                  niche,
+                  location,
+                  limit,
+                  budget,
+                  enrich,
+                  market,
+                  target,
+                  exclude,
+                ]);
                 if (searchAttempt.current?.fingerprint !== fingerprint)
                   searchAttempt.current = { fingerprint, id: randomId() };
                 const success = await perform(
@@ -255,6 +297,9 @@ export function ProspectingClient() {
                     request_id: searchAttempt.current.id,
                     search: {
                       name: `${niche} · ${location}`.slice(0, 120),
+                      market,
+                      target,
+                      exclude,
                       niche,
                       location,
                       limit,
@@ -271,12 +316,26 @@ export function ProspectingClient() {
               }}
             >
               <div>
+                <label className="block text-sm font-semibold">
+                  目标市场
+                  <select
+                    className="my-2 block w-full rounded-lg border bg-background p-2"
+                    value={market}
+                    onChange={(e) => setMarket(e.target.value as keyof typeof markets)}
+                  >
+                    {Object.entries(markets).map(([key, m]) => (
+                      <option key={key} value={key}>
+                        {m.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <Label htmlFor="prospecting-niche">{t("Público ou segmento")}</Label>
                 <Input
                   id="prospecting-niche"
                   value={niche}
                   onChange={(e) => setNiche(e.target.value)}
-                  placeholder={t("Ex.: clínicas de estética")}
+                  placeholder="使用当地语言，如 Industrial automation"
                   minLength={2}
                   maxLength={120}
                   required
@@ -289,13 +348,33 @@ export function ProspectingClient() {
                   id="prospecting-location"
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
-                  placeholder={t("Ex.: São Paulo, SP")}
+                  placeholder="填写目标城市或地区"
                   minLength={2}
                   maxLength={160}
                   required
                   className="mt-1"
                 />
               </div>
+              <label className="block text-sm font-semibold">
+                目标客户行业或名称关键词
+                <Input
+                  className="mt-1"
+                  value={target}
+                  onChange={(e) => setTarget(e.target.value)}
+                  maxLength={300}
+                  placeholder="逗号分隔，留空沿用搜索词"
+                />
+              </label>
+              <label className="block text-sm font-semibold">
+                排除关键词
+                <Input
+                  className="mt-1"
+                  value={exclude}
+                  onChange={(e) => setExclude(e.target.value)}
+                  maxLength={300}
+                  placeholder="如零售、培训、维修"
+                />
+              </label>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <Label htmlFor="prospecting-limit">{t("Até quantas empresas")}</Label>
@@ -449,6 +528,74 @@ export function ProspectingClient() {
                   </div>
                 )}
               </Card>
+              {campaign.search_status === "succeeded" && ranked.length > 0 && (
+                <Card className="space-y-3 p-5">
+                  <h2 className="text-lg font-bold">
+                    目标客户初筛 · {markets[campaign.search?.market ?? "br"].label}
+                  </h2>
+                  <p className="text-sm text-muted-foreground">
+                    根据企业名称与行业排序，采购意向需另行确认。仅勾选已核实且允许触达的企业。网页核查将在新窗口打开搜索引擎。
+                  </p>
+                  {campaign.search && (
+                    <p className="text-sm">
+                      目标　{campaign.search.target || campaign.search.niche}　排除　
+                      {campaign.search.exclude || "无"}
+                    </p>
+                  )}
+                  {ranked.map(({ c, fit }) => (
+                    <div
+                      key={c.id}
+                      className="flex flex-wrap items-center justify-between gap-2 border-t py-3"
+                    >
+                      <label className="flex items-start gap-3">
+                        <input
+                          className="mt-1 size-4"
+                          type="checkbox"
+                          checked={selectedIds.includes(c.id)}
+                          disabled={
+                            busy ||
+                            campaign.status !== "draft" ||
+                            !!campaign.config ||
+                            !fit.eligible
+                          }
+                          onChange={(e) =>
+                            setPicks({
+                              ...picks,
+                              [campaign.id]: e.target.checked
+                                ? [...selectedIds, c.id]
+                                : selectedIds.filter((id) => id !== c.id),
+                            })
+                          }
+                        />
+                        <span>
+                          <b>{c.data.name}</b>　{c.data.category}
+                          <span className="block text-sm text-muted-foreground">
+                            {fit.reason} · {c.data.phone ?? "缺少可核实号码"} · 意向
+                            {c.progress === "qualified" ? "已核实" : "待核实"}
+                          </span>
+                        </span>
+                      </label>
+                      <a
+                        className="text-sm text-primary"
+                        target="_blank"
+                        rel="noreferrer"
+                        href={
+                          "https://www.google.com/search?q=" +
+                          encodeURIComponent(
+                            [c.data.name, c.data.address, c.data.category]
+                              .filter(Boolean)
+                              .join(" "),
+                          )
+                        }
+                      >
+                        网页核查 ↗
+                      </a>
+                      {data?.webEnabled && <WebEvidence candidate={c.id} />}
+                    </div>
+                  ))}
+                  <p className="text-sm font-semibold">本次触达范围　{selectedIds.length} 家</p>
+                </Card>
+              )}
               {campaign.status === "draft" &&
                 campaign.search_status === "succeeded" &&
                 candidates.length > 0 && (
@@ -535,7 +682,11 @@ export function ProspectingClient() {
                         onSubmit={(e) => {
                           e.preventDefault();
                           void perform(
-                            { action: "start", id: campaign.id, config },
+                            {
+                              action: "start",
+                              id: campaign.id,
+                              config: campaign.config ?? { ...config, candidate_ids: selectedIds },
+                            },
                             t(
                               "Campanha iniciada. A primeira abordagem será preparada após um minuto.",
                             ),
@@ -754,11 +905,12 @@ export function ProspectingClient() {
                           type="submit"
                           disabled={
                             busy ||
+                            (!campaign.config && !selectedIds.length) ||
                             !agents.length ||
                             !data?.channels.some((c) => c.status === "WORKING")
                           }
                         >
-                          {t("Iniciar abordagens com IA")}
+                          {t("Iniciar abordagens com IA")} · {selectedIds.length} 家
                         </Button>
                       </form>
                     )}

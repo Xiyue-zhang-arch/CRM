@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useT } from "@/hooks/i18n/useT";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useSyncExternalStore, useState, useTransition } from "react";
 import { ArrowRight, CaretDoubleLeft, CaretDoubleRight, CaretDown, Gear } from "@/lib/ui/icons";
 import { cn } from "@/lib/utils";
 import { toggleSidebar } from "@/app/actions/shell/toggleSidebar";
@@ -12,9 +12,36 @@ import { VersionFooter } from "@/components/shell/VersionFooter";
 import { LogotipoDoProduto, SimboloDoProduto } from "@/components/branding/MarcaDoProduto";
 import { marcaEhADoProduto } from "@/lib/branding";
 import { useMarcaDaInstalacao } from "@/lib/branding/contexto";
-import { GRUPO_NO_RODAPE, sidebarGroups } from "@/lib/navigation/registry";
+import { GRUPO_NO_RODAPE, workflowGroups } from "@/lib/navigation/registry";
 
 const CHAVE_GRUPOS_FECHADOS = "sidebar-grupos-fechados";
+function listenToSidebar(refresh: () => void) {
+  window.addEventListener("storage", refresh);
+  window.addEventListener("sidebar-preferences", refresh);
+  return () => {
+    window.removeEventListener("storage", refresh);
+    window.removeEventListener("sidebar-preferences", refresh);
+  };
+}
+function savedGroups() {
+  try {
+    return window.localStorage.getItem(CHAVE_GRUPOS_FECHADOS);
+  } catch {
+    return null;
+  }
+}
+function closedGroups(saved: string | null): Set<string> {
+  if (saved) {
+    try {
+      const list: unknown = JSON.parse(saved);
+      if (Array.isArray(list) && list.every((item) => typeof item === "string"))
+        return new Set(list);
+    } catch {
+      /* ignore invalid local preferences */
+    }
+  }
+  return new Set(["integration"]);
+}
 
 interface SidebarContentProps {
   collapsed: boolean;
@@ -25,7 +52,7 @@ interface SidebarContentProps {
 /**
  * Navegação principal, agrupada por objetivo.
  *
- * Não decide nada: `sidebarGroups()` (lib/navigation/registry.ts) resolve quais
+ * Não decide nada: `workflowGroups()` (lib/navigation/registry.ts) resolve quais
  * grupos e destinos este papel vê, e este componente desenha. Antes, a lista de
  * itens e sete `usePermission()` viviam aqui — e divergiam do hub de
  * Configurações e das abas de IA, que mantinham suas próprias listas.
@@ -41,7 +68,7 @@ export function SidebarContent({
   const pathname = usePathname();
   const [isPending, startTransition] = useTransition();
   const { user, activeOrg } = useAuth();
-  const todos = sidebarGroups(
+  const todos = workflowGroups(
     user.is_platform_admin && !user.support,
     activeOrg?.role ?? null,
     activeOrg?.interface_settings,
@@ -51,34 +78,20 @@ export function SidebarContent({
   const grupos = todos.filter((g) => g.group.id !== GRUPO_NO_RODAPE);
   const rodape = todos.find((g) => g.group.id === GRUPO_NO_RODAPE)?.group.hub;
 
-  /**
-   * Grupo fechado é preferência POR NAVEGADOR, não por conta: começa vazio (tudo
-   * aberto) em toda renderização — servidor, primeira pintura do cliente e nos
-   * testes, que nunca clicam em nada — e só muda depois do mount, se o
-   * `localStorage` tiver algo salvo. Guardar o CONJUNTO DOS FECHADOS, e não dos
-   * abertos, é o que faz "sem preferência salva" já significar "tudo aberto".
-   */
-  const [gruposFechados, setGruposFechados] = useState<Set<string>>(() => new Set());
-  useEffect(() => {
-    try {
-      const salvo = window.localStorage.getItem(CHAVE_GRUPOS_FECHADOS);
-      if (salvo) setGruposFechados(new Set(JSON.parse(salvo) as string[]));
-    } catch {
-      // Storage bloqueado (aba privada) — fica tudo aberto, que é o padrão.
-    }
-  }, []);
+  const saved = useSyncExternalStore(listenToSidebar, savedGroups, () => null);
+  const [temporary, setTemporary] = useState<Set<string> | null>(null);
+  const gruposFechados = temporary ?? closedGroups(saved);
   function toggleGrupo(id: string) {
-    setGruposFechados((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      try {
-        window.localStorage.setItem(CHAVE_GRUPOS_FECHADOS, JSON.stringify([...next]));
-      } catch {
-        // Clique continua funcionando nesta sessão; só não sobrevive a um F5.
-      }
-      return next;
-    });
+    const next = new Set(gruposFechados);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    try {
+      window.localStorage.setItem(CHAVE_GRUPOS_FECHADOS, JSON.stringify([...next]));
+      setTemporary(null);
+      window.dispatchEvent(new Event("sidebar-preferences"));
+    } catch {
+      setTemporary(next);
+    }
   }
 
   const brand = useMarcaDaInstalacao();
@@ -254,10 +267,12 @@ export function SidebarContent({
                   className="space-y-1"
                 >
                   {items.map((item) => {
-                    const isActive = item.href === "/app"
-                      ? pathname === "/app"
-                      : pathname === item.href || pathname.startsWith(item.href + "/") ||
-                        (item.href === "/app/kanban" && pathname.startsWith("/app/pipelines/"));
+                    const isActive =
+                      item.href === "/app"
+                        ? pathname === "/app"
+                        : pathname === item.href ||
+                          pathname.startsWith(item.href + "/") ||
+                          (item.href === "/app/kanban" && pathname.startsWith("/app/pipelines/"));
                     const Icon = item.icon;
                     return (
                       <li key={item.href}>
